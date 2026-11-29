@@ -90,31 +90,30 @@ def pool_findings(where: str, uses: str, with_) -> list:
 
 POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
 POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
-CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| .*?vars\.CI_FREE_POOL.*?inputs\.runner)? \|\| 'ubuntu-latest' \}\}")
-OVERFLOW_RE = re.compile(r"(?:[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)|\.)/\.github/workflows/ci-overflow\.ya?ml(?:@[0-9a-f]{40})?")
+FORK_GUARD = r"\(github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository\)"
+SAFE_LANES = r"\[\"blacksmith-2vcpu-ubuntu-2404\"(?:, \"blacksmith-2vcpu-ubuntu-2404-arm\")?\]"
+STD_FREE = (r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && inputs\.runner == vars\.CI_FREE_POOL"
+            r" && !startsWith\(vars\.CI_FREE_POOL, 'ubuntu'\) && !startsWith\(vars\.CI_FREE_POOL, 'windows'\) && !startsWith\(vars\.CI_FREE_POOL, 'macos'\)\) && inputs\.runner")
+CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| " + STD_FREE + r")? \|\| 'ubuntu-latest' \}\}")
+OVERFLOW_RE = re.compile(r"[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)/\.github/workflows/ci-overflow\.ya?ml@[0-9a-f]{40}")
+WF_FREE = r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && needs\.runner\.outputs\.label == vars\.CI_FREE_POOL\)"
 WORKFLOW_CHOOSER_RE = re.compile(
-    r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('\[[^\]]*\]'\), needs\.runner\.outputs\.label\)"
-    r"(?: \|\| .*?vars\.CI_FREE_POOL.*?)?\) && needs\.runner\.outputs\.label \|\| 'ubuntu-latest' \}\}"
+    r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('" + SAFE_LANES +
+    r"'\), needs\.runner\.outputs\.label\)(?: \|\| " + WF_FREE + r")?\) && needs\.runner\.outputs\.label \|\| 'ubuntu-latest' \}\}"
 )
 
 
-def fork_guarded(text: str) -> bool:
-    """True when vars.CI_FREE_POOL is absent or gated by the same-repo PR head guard."""
-    return "CI_FREE_POOL" not in text or "head.repo.full_name==github.repository" in "".join(text.split())
-
-
 def trusted_overflow_job(doc: dict, job: dict) -> bool:
-    """True when runner calls ci-overflow.yml and job depends on runner without running deploy-pages."""
+    """True when runner calls pinned ci-overflow.yml and non-deploy job depends on runner."""
     rjob = doc.get("jobs", {}).get("runner")
     if not isinstance(rjob, dict) or not OVERFLOW_RE.fullmatch(str(rjob.get("uses", "")).strip()):
         return False
     needs = job.get("needs")
     needed = needs == "runner" or (isinstance(needs, list) and "runner" in needs)
-    return needed and "deploy-pages" not in str(job.get("steps", ""))
+    steps_txt = str(job.get("steps", "")).lower()
+    return needed and "environment" not in job and not any(k in steps_txt for k in ("deploy-pages", "wrangler", "cf "))
 
 
 def chooser_ok(text: str, trusted_overflow: bool) -> bool:
     """True when runs-on matches either the standard inputs.runner chooser or a trusted ci-overflow chooser."""
-    if CHOOSER_RE.fullmatch(text):
-        return fork_guarded(text)
-    return trusted_overflow and bool(WORKFLOW_CHOOSER_RE.fullmatch(text)) and fork_guarded(text)
+    return bool(CHOOSER_RE.fullmatch(text)) or (trusted_overflow and bool(WORKFLOW_CHOOSER_RE.fullmatch(text)))
