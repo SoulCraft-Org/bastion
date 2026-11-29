@@ -86,3 +86,34 @@ def pool_findings(where: str, uses: str, with_) -> list:
     if not POOL_LABEL_RE.fullmatch(text) or "blacksmith" in text.lower() or text.lower().startswith(HOSTED_PREFIXES):
         found.append(("pool", where, "pool is one literal self-hosted label of letters, digits, dot, dash and underscore: no expression, space, comma, Blacksmith or GitHub-hosted name, and no exception"))
     return found
+
+
+POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
+POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
+FORK_GUARD = r"\(github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository\)"
+SAFE_LANES = r"\[\"blacksmith-2vcpu-ubuntu-2404\"(?:, \"blacksmith-2vcpu-ubuntu-2404-arm\")?\]"
+STD_FREE = (r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && inputs\.runner == vars\.CI_FREE_POOL"
+            r" && !startsWith\(vars\.CI_FREE_POOL, 'ubuntu'\) && !startsWith\(vars\.CI_FREE_POOL, 'windows'\) && !startsWith\(vars\.CI_FREE_POOL, 'macos'\)\) && inputs\.runner")
+CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| " + STD_FREE + r")? \|\| 'ubuntu-latest' \}\}")
+OVERFLOW_RE = re.compile(r"[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)/\.github/workflows/ci-overflow\.ya?ml@[0-9a-f]{40}")
+WF_FREE = r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && needs\.runner\.outputs\.label == vars\.CI_FREE_POOL\)"
+WORKFLOW_CHOOSER_RE = re.compile(
+    r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('" + SAFE_LANES +
+    r"'\), needs\.runner\.outputs\.label\)(?: \|\| " + WF_FREE + r")?\) && needs\.runner\.outputs\.label \|\| 'ubuntu-latest' \}\}"
+)
+
+
+def trusted_overflow_job(doc: dict, job: dict) -> bool:
+    """True when runner calls pinned ci-overflow.yml and non-deploy job depends on runner."""
+    rjob = doc.get("jobs", {}).get("runner")
+    if not isinstance(rjob, dict) or not OVERFLOW_RE.fullmatch(str(rjob.get("uses", "")).strip()):
+        return False
+    needs = job.get("needs")
+    needed = needs == "runner" or (isinstance(needs, list) and "runner" in needs)
+    steps_txt = str(job.get("steps", "")).lower()
+    return needed and "environment" not in job and not any(k in steps_txt for k in ("deploy-pages", "wrangler", "cf "))
+
+
+def chooser_ok(text: str, trusted_overflow: bool) -> bool:
+    """True when runs-on matches either the standard inputs.runner chooser or a trusted ci-overflow chooser."""
+    return bool(CHOOSER_RE.fullmatch(text)) or (trusted_overflow and bool(WORKFLOW_CHOOSER_RE.fullmatch(text)))

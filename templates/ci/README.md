@@ -66,14 +66,14 @@ Optional, to `<repo>/.github/workflows/` unless noted:
 flowchart LR
   V[CI_OVERFLOW_RUNNER] -->|unset| G[ubuntu-latest]
   V -->|a lane label| M[tools/ci_overflow.py]
-  M -->|under stop| L[lane label]
-  M -->|at stop, unread or repo off the lane| G
+  M -->|under stop| L[Blacksmith x64 or ARM]
+  M -->|at stop or unset| G[CI_FREE_POOL or ubuntu-latest]
 ```
 
 | Do | How |
 | --- | --- |
 | On | `gh variable set CI_OVERFLOW_RUNNER --body blacksmith-2vcpu-ubuntu-2404` |
 | Off | `gh variable delete CI_OVERFLOW_RUNNER` |
-| Opt in | a `runner` job that calls `ci-overflow.yml` with `actions: read`, and `runner:` its label on the `ci` job ([example](../../.github/workflows/ci-overflow.yml)). `pages.yml` is in already |
+| Opt in | `ci.yml` and `pages.yml` call `ci-overflow.yml` automatically; set `CI_FREE_POOL` for free-pool fallback ([FAILOVER](FAILOVER.md)) |
 | Meter | `runner` job log, [DECISIONS.md](DECISIONS.md) |
 | New lane | a `lanes` entry, `.github/ci-overflow.json` |

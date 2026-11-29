@@ -719,6 +719,37 @@ jobs:
               if not POOL_LABEL_RE.fullmatch(text) or "blacksmith" in text.lower() or text.lower().startswith(HOSTED_PREFIXES):
                   found.append(("pool", where, "pool is one literal self-hosted label of letters, digits, dot, dash and underscore: no expression, space, comma, Blacksmith or GitHub-hosted name, and no exception"))
               return found
+
+
+          POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
+          POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
+          FORK_GUARD = r"\(github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.head\.repo\.full_name == github\.repository\)"
+          SAFE_LANES = r"\[\"blacksmith-2vcpu-ubuntu-2404\"(?:, \"blacksmith-2vcpu-ubuntu-2404-arm\")?\]"
+          STD_FREE = (r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && inputs\.runner == vars\.CI_FREE_POOL"
+                      r" && !startsWith\(vars\.CI_FREE_POOL, 'ubuntu'\) && !startsWith\(vars\.CI_FREE_POOL, 'windows'\) && !startsWith\(vars\.CI_FREE_POOL, 'macos'\)\) && inputs\.runner")
+          CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| " + STD_FREE + r")? \|\| 'ubuntu-latest' \}\}")
+          OVERFLOW_RE = re.compile(r"[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)/\.github/workflows/ci-overflow\.ya?ml@[0-9a-f]{40}")
+          WF_FREE = r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && needs\.runner\.outputs\.label == vars\.CI_FREE_POOL\)"
+          WORKFLOW_CHOOSER_RE = re.compile(
+              r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('" + SAFE_LANES +
+              r"'\), needs\.runner\.outputs\.label\)(?: \|\| " + WF_FREE + r")?\) && needs\.runner\.outputs\.label \|\| 'ubuntu-latest' \}\}"
+          )
+
+
+          def trusted_overflow_job(doc: dict, job: dict) -> bool:
+              """True when runner calls pinned ci-overflow.yml and non-deploy job depends on runner."""
+              rjob = doc.get("jobs", {}).get("runner")
+              if not isinstance(rjob, dict) or not OVERFLOW_RE.fullmatch(str(rjob.get("uses", "")).strip()):
+                  return False
+              needs = job.get("needs")
+              needed = needs == "runner" or (isinstance(needs, list) and "runner" in needs)
+              steps_txt = str(job.get("steps", "")).lower()
+              return needed and "environment" not in job and not any(k in steps_txt for k in ("deploy-pages", "wrangler", "cf "))
+
+
+          def chooser_ok(text: str, trusted_overflow: bool) -> bool:
+              """True when runs-on matches either the standard inputs.runner chooser or a trusted ci-overflow chooser."""
+              return bool(CHOOSER_RE.fullmatch(text)) or (trusted_overflow and bool(WORKFLOW_CHOOSER_RE.fullmatch(text)))
           CI_STANDARD_ACTIONS_PY
           cat > "$RUNNER_TEMP/ci_standard_rules.py" <<'CI_STANDARD_RULES_PY'
           """ci_standard_rules.py: the CI standard's rules, and check_repo, which applies them to one checkout.
@@ -734,17 +765,14 @@ jobs:
           import re
           import subprocess
 
-          from ci_standard_actions import LOCK_FILE, SHA_RE, local_action_findings, pin_findings, pool_findings
+          from ci_standard_actions import (
+              LOCK_FILE, POOL_SLIM_RE, SHA_RE, chooser_ok, local_action_findings, pin_findings, pool_findings, trusted_overflow_job,
+          )
           from ci_standard_yaml import EXPR, ParseError, parse
 
           RULES = ("caller", "pin", "dependabot", "permissions", "concurrency", "timeout", "runner", "pinned", "cache", "no-share", "blacksmith", "pool")
           # Rules no .github/ci-standard.json can waive: each one is a bill that no meter stops.
           NEVER_EXCEPTED = ("blacksmith", "pool")
-          # ci-standard.yml's standard job: a Blacksmith label only from its runner input, and only one of the listed lanes.
-          # A caller's pool input (a free self-hosted runner label) comes first in both jobs' runs-on; empty falls through to GitHub's pool.
-          POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
-          CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner \|\| 'ubuntu-latest' \}\}")
-          POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
           # Blacksmith's sticky disk and Docker layer cache actions: they keep storage Blacksmith bills, which the pool meter does not count.
           BLACKSMITH_CACHES = ("useblacksmith/stickydisk", "useblacksmith/build-push-action", "useblacksmith/setup-docker-builder")
           STANDARD_LABELS = {"ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04"}
@@ -862,26 +890,26 @@ jobs:
               return []
 
 
-          def runner_finding(runs_on) -> str | None:
+          def runner_finding(runs_on, trusted_overflow: bool = False) -> str | None:
               """Why a job's runs-on breaks the runner rule, or None when it is a standard label."""
               text = runs_on if isinstance(runs_on, str) else json.dumps(runs_on)
-              if text == SLIM or text in STANDARD_LABELS:
+              if text == SLIM or text in STANDARD_LABELS or (trusted_overflow and chooser_ok(text, True)):
                   return None
               if POOL_SLIM_RE.fullmatch(text):
                   return "the short job's runs-on; a self-hosted label only from the caller's pool input"
               if "blacksmith" in text.lower():
-                  return "the chooser's runs-on; a lane label only from ci-overflow.yml" if CHOOSER_RE.fullmatch(text) else None
+                  return "the chooser's runs-on; a lane label only from ci-overflow.yml" if chooser_ok(text, trusted_overflow) else None
               if "vars.CI_RUNNER" in text:
                   return "reads vars.CI_RUNNER; the standard runs on fixed GitHub-hosted labels"
               return f"runs-on {text}: computed, macOS, Windows, larger or self-hosted; use ubuntu-slim or ubuntu-latest, or add an exception"
 
 
-          def blacksmith_findings(where: str, job: dict) -> list:
+          def blacksmith_findings(where: str, job: dict, trusted_overflow: bool = False) -> list:
               """A Blacksmith label outside the chooser, and Blacksmith's cache actions: neither stops at the pool meter."""
               runs_on = job.get("runs-on")
               text = runs_on if isinstance(runs_on, str) else json.dumps(runs_on)
               found = []
-              if "blacksmith" in text.lower() and not CHOOSER_RE.fullmatch(text):
+              if "blacksmith" in text.lower() and not chooser_ok(text, trusted_overflow):
                   found.append(("blacksmith", where, "a Blacksmith label outside the chooser; only ci-overflow.yml's label stops at the meter"))
               for s in steps_of(job):
                   name = str(s.get("uses") or "").split("@", 1)[0].lower()
@@ -906,7 +934,7 @@ jobs:
               return found
 
 
-          def job_findings(where: str, job: dict, locked=frozenset()) -> list:
+          def job_findings(where: str, job: dict, locked=frozenset(), trusted_overflow: bool = False) -> list:
               """One job's permissions, pin, timeout, runner and steps; a reusable-workflow call is checked where it is defined. A lockfile covers steps only."""
               found = []
               if str(job.get("permissions", "")).strip() == "write-all":
@@ -918,11 +946,11 @@ jobs:
                   return found + pool_findings(where, uses, job.get("with"))
               if not job.get("timeout-minutes"):
                   found.append(("timeout", where, "no timeout-minutes; a hung job bills to GitHub's 6-hour limit"))
-              why = runner_finding(job.get("runs-on"))
+              why = runner_finding(job.get("runs-on"), trusted_overflow)
               if why:
                   found.append(("runner", where, why))
               steps = steps_of(job)
-              return found + blacksmith_findings(where, job) + pin_findings(where, steps, locked) + cache_findings(where, steps)
+              return found + blacksmith_findings(where, job, trusted_overflow) + pin_findings(where, steps, locked) + cache_findings(where, steps)
 
 
           def check_workflow(name: str, doc: dict, locked=frozenset()) -> list:
@@ -935,7 +963,7 @@ jobs:
                       raise ParseError(f"job {jid!r} is not a mapping")
               found = permission_findings(name, doc) + concurrency_findings(name, doc)
               for jid, job in jobs.items():
-                  found += job_findings(f"{name}/{jid}", job, locked)
+                  found += job_findings(f"{name}/{jid}", job, locked, trusted_overflow_job(doc, job))
               return found
 
 
@@ -1200,7 +1228,7 @@ jobs:
     needs: changes
     if: inputs.standard != '' && needs.changes.outputs.run_standard == 'true' && (inputs.pool == '' || (needs.changes.outputs.conform == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)))
     # The lane labels are .github/ci-overflow.json's (tools/tests/test_ci_overflow.py holds them equal).
-    runs-on: ${{ inputs.pool != '' && inputs.pool || contains(fromJSON('["blacksmith-2vcpu-ubuntu-2404", "blacksmith-2vcpu-ubuntu-2404-arm"]'), inputs.runner) && inputs.runner || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.pool != '' && inputs.pool || contains(fromJSON('["blacksmith-2vcpu-ubuntu-2404", "blacksmith-2vcpu-ubuntu-2404-arm"]'), inputs.runner) && inputs.runner || ((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_FREE_POOL != '' && inputs.runner == vars.CI_FREE_POOL && !startsWith(vars.CI_FREE_POOL, 'ubuntu') && !startsWith(vars.CI_FREE_POOL, 'windows') && !startsWith(vars.CI_FREE_POOL, 'macos')) && inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: ${{ inputs.timeout }}
     steps: *steps
 

@@ -11,17 +11,14 @@ import os
 import re
 import subprocess
 
-from ci_standard_actions import LOCK_FILE, SHA_RE, local_action_findings, pin_findings, pool_findings
+from ci_standard_actions import (
+    LOCK_FILE, POOL_SLIM_RE, SHA_RE, chooser_ok, local_action_findings, pin_findings, pool_findings, trusted_overflow_job,
+)
 from ci_standard_yaml import EXPR, ParseError, parse
 
 RULES = ("caller", "pin", "dependabot", "permissions", "concurrency", "timeout", "runner", "pinned", "cache", "no-share", "blacksmith", "pool")
 # Rules no .github/ci-standard.json can waive: each one is a bill that no meter stops.
 NEVER_EXCEPTED = ("blacksmith", "pool")
-# ci-standard.yml's standard job: a Blacksmith label only from its runner input, and only one of the listed lanes.
-# A caller's pool input (a free self-hosted runner label) comes first in both jobs' runs-on; empty falls through to GitHub's pool.
-POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
-CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner \|\| 'ubuntu-latest' \}\}")
-POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
 # Blacksmith's sticky disk and Docker layer cache actions: they keep storage Blacksmith bills, which the pool meter does not count.
 BLACKSMITH_CACHES = ("useblacksmith/stickydisk", "useblacksmith/build-push-action", "useblacksmith/setup-docker-builder")
 STANDARD_LABELS = {"ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04"}
@@ -139,26 +136,26 @@ def concurrency_findings(name: str, doc: dict) -> list:
     return []
 
 
-def runner_finding(runs_on) -> str | None:
+def runner_finding(runs_on, trusted_overflow: bool = False) -> str | None:
     """Why a job's runs-on breaks the runner rule, or None when it is a standard label."""
     text = runs_on if isinstance(runs_on, str) else json.dumps(runs_on)
-    if text == SLIM or text in STANDARD_LABELS:
+    if text == SLIM or text in STANDARD_LABELS or (trusted_overflow and chooser_ok(text, True)):
         return None
     if POOL_SLIM_RE.fullmatch(text):
         return "the short job's runs-on; a self-hosted label only from the caller's pool input"
     if "blacksmith" in text.lower():
-        return "the chooser's runs-on; a lane label only from ci-overflow.yml" if CHOOSER_RE.fullmatch(text) else None
+        return "the chooser's runs-on; a lane label only from ci-overflow.yml" if chooser_ok(text, trusted_overflow) else None
     if "vars.CI_RUNNER" in text:
         return "reads vars.CI_RUNNER; the standard runs on fixed GitHub-hosted labels"
     return f"runs-on {text}: computed, macOS, Windows, larger or self-hosted; use ubuntu-slim or ubuntu-latest, or add an exception"
 
 
-def blacksmith_findings(where: str, job: dict) -> list:
+def blacksmith_findings(where: str, job: dict, trusted_overflow: bool = False) -> list:
     """A Blacksmith label outside the chooser, and Blacksmith's cache actions: neither stops at the pool meter."""
     runs_on = job.get("runs-on")
     text = runs_on if isinstance(runs_on, str) else json.dumps(runs_on)
     found = []
-    if "blacksmith" in text.lower() and not CHOOSER_RE.fullmatch(text):
+    if "blacksmith" in text.lower() and not chooser_ok(text, trusted_overflow):
         found.append(("blacksmith", where, "a Blacksmith label outside the chooser; only ci-overflow.yml's label stops at the meter"))
     for s in steps_of(job):
         name = str(s.get("uses") or "").split("@", 1)[0].lower()
@@ -183,7 +180,7 @@ def cache_findings(where: str, steps: list) -> list:
     return found
 
 
-def job_findings(where: str, job: dict, locked=frozenset()) -> list:
+def job_findings(where: str, job: dict, locked=frozenset(), trusted_overflow: bool = False) -> list:
     """One job's permissions, pin, timeout, runner and steps; a reusable-workflow call is checked where it is defined. A lockfile covers steps only."""
     found = []
     if str(job.get("permissions", "")).strip() == "write-all":
@@ -195,11 +192,11 @@ def job_findings(where: str, job: dict, locked=frozenset()) -> list:
         return found + pool_findings(where, uses, job.get("with"))
     if not job.get("timeout-minutes"):
         found.append(("timeout", where, "no timeout-minutes; a hung job bills to GitHub's 6-hour limit"))
-    why = runner_finding(job.get("runs-on"))
+    why = runner_finding(job.get("runs-on"), trusted_overflow)
     if why:
         found.append(("runner", where, why))
     steps = steps_of(job)
-    return found + blacksmith_findings(where, job) + pin_findings(where, steps, locked) + cache_findings(where, steps)
+    return found + blacksmith_findings(where, job, trusted_overflow) + pin_findings(where, steps, locked) + cache_findings(where, steps)
 
 
 def check_workflow(name: str, doc: dict, locked=frozenset()) -> list:
@@ -212,7 +209,7 @@ def check_workflow(name: str, doc: dict, locked=frozenset()) -> list:
             raise ParseError(f"job {jid!r} is not a mapping")
     found = permission_findings(name, doc) + concurrency_findings(name, doc)
     for jid, job in jobs.items():
-        found += job_findings(f"{name}/{jid}", job, locked)
+        found += job_findings(f"{name}/{jid}", job, locked, trusted_overflow_job(doc, job))
     return found
 
 

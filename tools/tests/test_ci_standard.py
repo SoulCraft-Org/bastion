@@ -218,6 +218,14 @@ def test_repos(wrong: list):
         wrong.append(f"caller read as {r.get('caller')}")
     with open(os.path.join(TOOLS, "..", "templates", "ci", "ci.yml"), encoding="utf-8") as fh:
         expect(wrong, "templates/ci/ci.yml as the caller", {".github/workflows/ci.yml": fh.read()}, set())
+    with open(os.path.join(TOOLS, "..", "templates", "ci", "ci.yml"), encoding="utf-8") as ci_fh, \
+         open(os.path.join(TOOLS, "..", "templates", "ci", "pages.yml"), encoding="utf-8") as pages_fh:
+        expect(wrong, "templates/ci/pages.yml with verified ci-overflow runner",
+               {".github/workflows/ci.yml": ci_fh.read(), ".github/workflows/pages.yml": pages_fh.read()}, set())
+    fake_runner = "on: pull_request\npermissions:\n  contents: read\nconcurrency:\n  group: x\n  cancel-in-progress: true\njobs:\n  build:\n    timeout-minutes: 10\n    runs-on: ${{ contains(fromJSON('[\"blacksmith-2vcpu-ubuntu-2404\"]'), needs.runner.outputs.label) && needs.runner.outputs.label || 'ubuntu-latest' }}\n    steps:\n      - run: echo ok\n"
+    with open(os.path.join(TOOLS, "..", "templates", "ci", "ci.yml"), encoding="utf-8") as ci_fh:
+        expect(wrong, "workflow chooser without ci-overflow runner job fails unwaivable blacksmith",
+               {".github/workflows/ci.yml": ci_fh.read(), ".github/workflows/pages.yml": fake_runner}, {"blacksmith"})
     # Its actions are locked, so it is checked beside the lockfile that records them, and its standard job's runner
     # input beside Git Crafter's written exception for it.
     with open(WORKFLOW, encoding="utf-8") as fh, open(os.path.join(os.path.dirname(WORKFLOW), "actions.lock"), encoding="utf-8") as lock:

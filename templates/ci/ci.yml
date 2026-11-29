@@ -18,9 +18,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  runner:
+    if: vars.CI_OVERFLOW_RUNNER != '' || (vars.CI_FREE_POOL != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
+    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    permissions:
+      actions: read
+    with:
+      workflows: ci.yml
+
   ci:
+    needs: runner
+    if: ${{ !cancelled() }}
     uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
     with:
+      runner: ${{ needs.runner.outputs.label }}
       paths: |
         src/**
         package.json
