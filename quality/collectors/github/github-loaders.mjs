@@ -169,14 +169,6 @@ function securityLoaders(L, { gh, repo }) {
 function repoLoaders(L, { gh, repo, root, cfg, fetchImpl }) {
   const [owner, name] = repo?.split("/") ?? [];
   return {
-    // Active committers the organization is billed for, per paid product.
-    committers: once(async () => {
-      const out = {};
-      for (const product of ["code_security", "secret_protection"]) {
-        out[product] = (await gh.rest(`orgs/${owner}/settings/billing/advanced-security?advanced_security_product=${product}`)).total_advanced_security_committers ?? 0;
-      }
-      return out;
-    }),
     // The newest code scanning analysis on any ref, or null when there is none.
     latestAnalysis: once(async () => {
       try {

@@ -45,10 +45,17 @@
       "threat_model_grace_days": 0,
       "max_registry_reads": 100,
       "review_apps": [
-        "claude"
+        "claude",
+        "gemini-code-assist",
+        "copilot-pull-request-reviewer",
+        "codysseus"
       ],
       "review_authors": [
-        "claude"
+        "claude",
+        "gemini-code-assist",
+        "copilot-pull-request-reviewer",
+        "codysseus-bot",
+        "github-actions"
       ],
       "security_review": "",
       "review_paths": [],
@@ -1047,15 +1054,15 @@
     "id": "security.claude_review_share",
     "tab": "security",
     "kind": "quality",
-    "group": "Claude Code",
-    "label": "Merged PRs Claude security-reviewed",
-    "means": "Share of recent merged pull requests where Claude's app or bot left a security review; anyone else's never counts.",
+    "group": "AI review",
+    "label": "Merged PRs AI security-reviewed",
+    "means": "Share of recent merged pull requests reviewed by an independent AI reviewer or pinned-SHA verdict before merge.",
     "unit": "%",
     "goal": 100,
     "near": 80,
     "direction": "higher",
-    "goal_source": "Anthropic, Claude Code security and GitHub Actions docs: /security-review, or the Claude Code action on a subscription token; template goal: every merge reviewed",
-    "source": "gh api graphql: the last 20 merged pullRequests (N = 20, as for the Pull requests tab): a head check run from an app in params.review_apps, or a review or comment by a Bot whose login is in params.review_authors, named like params.security_review; only PRs that change a file params.review_paths names, when it names any",
+    "goal_source": "Independent AI review across frontier and open-weight models before merge; template goal: every merge reviewed",
+    "source": "gh api graphql: the last 20 merged pullRequests (N = 20, as for the Pull requests tab): a head check run from an app in params.review_apps, a review or comment by a Bot in params.review_authors matching params.security_review, or a pinned-SHA Review verdict comment when reviewer filters use defaults",
     "needs": "none",
     "chart": "gauge"
   },
@@ -1092,20 +1099,20 @@
     "chart": "number"
   },
   {
-    "id": "security.features_dollars_per_month",
+    "id": "security.variable_api_secrets",
     "tab": "security",
     "kind": "consumption",
     "group": "Cost",
-    "label": "Security features billed a month",
-    "means": "Dollars a month the organization is billed for GitHub's paid security features. Free is the goal unless it buys one.",
-    "unit": "dollars",
+    "label": "Pay-per-token API keys in workflows",
+    "means": "Workflows referencing pay-per-token model API keys instead of free tiers or flat subscriptions; lower is better.",
+    "unit": "workflows",
     "goal": 0,
-    "near": 19,
+    "near": 1,
     "direction": "lower",
-    "goal_source": "template goal: every security feature at no cost, as GitHub offers code scanning and secret scanning free on a public repo (github.com/security/plans, read 2026-11-03); near is one committer's Secret Protection. An organization that buys a product on purpose sets the goal to its price in the repo's targets/github.json",
-    "source": "state: gh api orgs/{owner}/settings/billing/advanced-security, active committers billed for Code Security and Secret Protection, times their list prices ($30 and $19 a month, github.com/security/plans, read 2026-11-03); Code Quality's per-seat licence is not in this read",
-    "needs": "github-admin",
-    "chart": "bar"
+    "goal_source": "template goal: zero pay-per-token model API key secrets in Actions workflows; use OAuth, free credits, or flat subscriptions instead",
+    "source": "state: .github/workflows/*.yml scanned for params.variable_api_secrets references under secrets.<NAME>",
+    "needs": "none",
+    "chart": "number"
   },
   {
     "id": "settings.main_protected",

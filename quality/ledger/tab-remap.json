@@ -11,7 +11,8 @@
   {"from":"security","to":"actions","status":"moved","ids":["actions.permissions_share","actions.pinned_share","security.actions_policy_share","security.prt_head_checkouts","security.token_default_read"]},
   {"from":"tests","to":"actions","status":"moved","ids":["tests.axe_routes","tests.ci_minutes_latest_main","tests.e2e_routes","tests.e2e_shard_p50","tests.main_pass_rate","tests.site_tests_p50","tests.skipped"]},
   {"from":"projects","to":"projects","status":"kept","ids":["projects.bug_cards","projects.cards_at_a_glance","projects.cards_by_column","projects.closed_not_done","projects.done_with_pr","projects.latest_card_ci_minutes","projects.latest_cycle_hours","projects.oldest_doing_days","projects.workflows_on"]},
-  {"from":"security","to":"security","status":"kept","ids":["security.claude_review_share","security.features_dollars_per_month","security.latest_fix_days","security.oldest_open_alert_days","security.policy_on","security.threat_model_current"]},
+  {"from":"security","to":"security","status":"kept","ids":["security.claude_review_share","security.latest_fix_days","security.oldest_open_alert_days","security.policy_on","security.threat_model_current"]},
+  {"from":"security","to":"security","status":"dropped","reason":"Owner flat-subscription policy: fixed monthly subscriptions stay out of cost penalties; only variable per-usage overages target $0 (2026-11-29).","ids":["security.features_dollars_per_month"]},
   {"from":"pull-requests","to":"dependabot","status":"moved","ids":["pull_requests.dependabot_open"]},
   {"from":"security","to":"dependabot","status":"moved","ids":["security.dependabot_alerts_on","security.dependabot_cooldown","security.dependabot_open","security.lockfile_registry_share","security.malware_open","security.young_lockfile_packages"]},
   {"from":"settings","to":"dependabot","status":"moved","ids":["settings.dependabot_grouping","settings.dependabot_security_updates"]},
@@ -30,7 +31,8 @@
   {"from":null,"to":"pull-requests","status":"new","reason":"the Pull requests tab reads whether the issue came before the pull request (2026-11-23)","ids":["pull_requests.issue_before_pr_share"]},
   {"from":null,"to":"discussions","status":"new","reason":"the Discussions tab reads the comments an answer takes, its consumption metric (2026-11-25)","ids":["discussions.comments_to_answer"]},
   {"from":null,"to":"scanning","status":"new","reason":"the Scanning tab reads the hours since code scanning last ran, its speed metric (2026-11-25)","ids":["security.last_analysis_hours"]},
-  {"from":null,"to":"dependabot","status":"new","reason":"the Dependabot tab reads whether each config pack is on its newest allowed release (2026-11-26)","ids":["tools.packs_latest_share"]}
+  {"from":null,"to":"dependabot","status":"new","reason":"the Dependabot tab reads whether each config pack is on its newest allowed release (2026-11-26)","ids":["tools.packs_latest_share"]},
+  {"from":null,"to":"security","status":"new","reason":"Security counts pay-per-token model API keys in workflows, keeping flat subscriptions out of cost penalties (2026-11-29)","ids":["security.variable_api_secrets"]}
  ],
  "own": [
   {"from":"code","to":"code","status":"kept","ids":["engine.page_seconds"]},
@@ -48,6 +50,7 @@
   {"from":null,"to":"pull-requests","status":"new","reason":"the Pull requests tab reads whether the issue came before the pull request (2026-11-23)","ids":["pull_requests.issue_before_pr_share"]},
   {"from":null,"to":"discussions","status":"new","reason":"the Discussions tab reads the comments an answer takes, its consumption metric (2026-11-25)","ids":["discussions.comments_to_answer"]},
   {"from":null,"to":"scanning","status":"new","reason":"the Scanning tab reads the hours since code scanning last ran, its speed metric (2026-11-25)","ids":["security.last_analysis_hours"]},
-  {"from":null,"to":"dependabot","status":"new","reason":"the Dependabot tab reads whether each config pack is on its newest allowed release (2026-11-26)","ids":["tools.packs_latest_share"]}
+  {"from":null,"to":"dependabot","status":"new","reason":"the Dependabot tab reads whether each config pack is on its newest allowed release (2026-11-26)","ids":["tools.packs_latest_share"]},
+  {"from":null,"to":"security","status":"new","reason":"Security counts pay-per-token model API keys in workflows, keeping flat subscriptions out of cost penalties (2026-11-29)","ids":["security.variable_api_secrets"]}
  ]
 }
