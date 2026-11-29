@@ -19,6 +19,7 @@ flowchart LR
 | --- | --- |
 | App | create it from [`ci-pool-app.json`](ci-pool-app.json) and install it on all repos: Actions read, org Variables write, org Self-hosted runners write, no webhook |
 | Meter | copy [`ci-pool.yml`](ci-pool.yml) to `<org>/.github/.github/workflows/`, pinned to the first release with `actions/ci-pool` |
+| Reserved name | `CI_POOL` holds JSON v3 from `tools/ci_pool.py` only; never set `CI_POOL=on` (boolean/pool switches use `CI_FREE_POOL=soulcraft-free`, else `tools/ci_overflow.py` falls back to `ubuntu-latest`) |
 | Variable | `CI_POOL_APP_CLIENT_ID`, the App's client id, at the org |
 | Secrets | `CI_POOL_APP_KEY`, the App's private key, in the `.github` repo. `BLACKSMITH_ORG_TOKEN` in that repo's environment `ci-pool-meter`: without it, no chooser takes Blacksmith |
 | Runner groups | each Blacksmith group's name starts with `Blacksmith` |
@@ -35,3 +36,4 @@ flowchart LR
 | 2026-11-20 | `actions/ci-pool` is a composite action that runs `tools/ci_pool.py` at the caller's pin, as `actions/pages` does. A reusable workflow would embed nearly 400 lines in every change | Embed it in a reusable workflow |
 | 2026-11-20 | Blacksmith's CLI installs from an unpinned script, so it runs in its own job and hands its cost over as data. Its install path and JSON keys are unverified until the first real run | Drop the `usage` job. No chooser takes Blacksmith |
 | 2026-11-20 | The `blacksmith` rule, which no exception waives, fails a Blacksmith label outside the chooser. It fails a sticky disk or Docker layer cache action too, since no meter stops their storage | Drop the rule from `ci_standard_rules.py` |
+| 2026-11-29 | Reserve `CI_POOL` strictly for the version 3 JSON Blacksmith spend reading; never reuse `CI_POOL` for a boolean runner toggle (`on`), which `SoulCraft-Org` legacy workflows collided on before migrating that switch to `CI_FREE_POOL` (`soulcraft-free`) | Rename `CI_POOL` in `tools/ci_pool.py` and `tools/ci_overflow.py` |
