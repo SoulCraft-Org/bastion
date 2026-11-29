@@ -83,14 +83,12 @@ describe("Security and quality: GitHub's five features, their findings, fix time
         rest: {
           ...REST,
           [`repos/${REPO}/code-quality/setup`]: broken,
-          [`orgs/fixture-org/settings/billing/advanced-security?advanced_security_product=code_security`]: refused,
         },
         graphql: { ...GRAPHQL, VulnerabilityAlerts: { __error: { message: "Must have admin rights to Repository." } } },
       }),
     });
     assert.match(out["security.code_quality_on"].could_not_check, /HTTP 500/);
     assert.match(out["security.code_quality_open"].could_not_check, /HTTP 500/);
-    assert.equal(out["security.features_dollars_per_month"].could_not_check, "needs an admin token; refreshed by a --local collect run");
     assert.match(out["security.dependabot_alerts_on"].could_not_check, /admin rights/);
   });
 
@@ -120,17 +118,19 @@ describe("Security and quality: GitHub's five features, their findings, fix time
     for (const id of ["security.code_quality_on", "security.code_quality_open"]) assert.ok(both[id].could_not_check, `${id}: neither call reads, so not measured`);
   });
 
-  it("prices the paid features by the committers billed now", async () => {
-    const billed = (n) => ({ total_advanced_security_committers: n });
-    const out = await run({
-      gh: withRest({
-        [`orgs/fixture-org/settings/billing/advanced-security?advanced_security_product=code_security`]: billed(2),
-        [`orgs/fixture-org/settings/billing/advanced-security?advanced_security_product=secret_protection`]: billed(1),
-      }),
-    });
-    assert.equal(out["security.features_dollars_per_month"].value, 79, "2 x $30 + 1 x $19");
-    const user = await run({ gh: withRest(repoAs({ owner: { type: "User" } })) });
-    assert.match(user["security.features_dollars_per_month"].could_not_check, /no organization billing/);
+  it("removes subscription fee metric and flags variable API keys in workflows", async () => {
+    const out = await run();
+    assert.equal(out["security.features_dollars_per_month"], undefined);
+    assert.equal(out["security.variable_api_secrets"].value, 0);
+    const dir = mkdtempSync(path.join(tmpdir(), "gh-var-secrets-"));
+    try {
+      mkdirSync(path.join(dir, ".github", "workflows"), { recursive: true });
+      writeFileSync(path.join(dir, ".github", "workflows", "safe.yml"), "env:\n  APP_KEY: ${{ secrets.BOARD_APP_KEY }}\n");
+      writeFileSync(path.join(dir, ".github", "workflows", "paid.yml"), "env:\n  API_KEY: ${{ secrets.OPENAI_API_KEY }}\n");
+      const flagged = await run({ root: dir });
+      assert.equal(flagged["security.variable_api_secrets"].value, 1);
+      assert.match(flagged["security.variable_api_secrets"].detail[1].label, /paid\.yml: OPENAI_API_KEY/);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
   it("counts malware apart from vulnerabilities, and an alert of any age", async () => {
@@ -543,13 +543,24 @@ describe("Security and quality: Actions hardening, supply chain and Claude Code"
     assert.deepEqual(lockPackages(ws).map((p) => p.name), ["astro", "magic-string", "magic-string"]);
   });
 
-  it("counts a security review only from Claude's app or bot: a forged comment or a user named claude never counts", async () => {
+  it("counts independent AI security reviews and rejects spoofed User comments", async () => {
     const out = await run();
-    assert.deepEqual(out["security.claude_review_share"].detail, [{ label: "with a security review from Claude", value: 2, unit: "" }, { label: "merged PRs read", value: 4, unit: "" }], "#20's check and #18's Bot review");
+    assert.deepEqual(out["security.claude_review_share"].detail, [{ label: "with an independent AI security review", value: 2, unit: "" }, { label: "merged PRs read", value: 4, unit: "" }], "#20's check and #18's Bot review");
     const bots = await run({ params: { ...PARAMS, review_apps: [] } });
     assert.equal(bots["security.claude_review_share"].value, 25, "only #18: #17's comment is from a User account named claude");
     const others = await run({ params: { ...PARAMS, review_apps: [], review_authors: ["fixture-bot"] } });
     assert.equal(others["security.claude_review_share"].value, 25, "a repo can name its own reviewer; then only #19 counts");
+
+    const base = structuredClone(GRAPHQL);
+    const reviews = base.SecurityReviews.repository;
+    reviews.p19.comments.nodes = [{ authorAssociation: "NONE", author: { __typename: "User", login: "outsider" }, body: "Review: MERGE at 1919191" }];
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 50, "outsider verdict rejected");
+    reviews.p19.comments.nodes = [{ authorAssociation: "MEMBER", author: { __typename: "User", login: "independent-reviewer" }, body: "Review: MERGE at deadbeef" }];
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 50, "wrong SHA rejected");
+    reviews.p19.comments.nodes = [{ authorAssociation: "MEMBER", author: { __typename: "User", login: "independent-reviewer" }, body: "Review: MERGE at 1919191\nNo findings." }];
+    reviews.p17.commits.nodes[0].commit.checkSuites.nodes[0].app.slug = "gemini-code-assist";
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 100, "Gemini + trusted verdict count");
+    assert.match((await run({ params: { ...PARAMS, review_verdict: "[" } }))["security.claude_review_share"].could_not_check, /params\.review_verdict/);
   });
 
   it("scores only the PRs that change a file params.review_paths names", async () => {

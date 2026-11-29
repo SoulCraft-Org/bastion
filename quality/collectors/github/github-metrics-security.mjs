@@ -1,6 +1,6 @@
-// The GitHub collector's Actions-hardening, supply-chain and Claude Code metrics: each reads through the loaders and returns measured(...) or skip(...).
+// The GitHub collector's Actions-hardening, supply-chain and AI review metrics: each reads through the loaders and returns measured(...) or skip(...).
 import { measured, flag, skip, pct, count, round1, TARGETS_FILE, DAY, HOUR } from "./github-core.mjs";
-import { workflowsOr, prtJobs, fixedAlerts, openAlerts, PAID } from "./github-helpers.mjs";
+import { workflowsOr, prtJobs, fixedAlerts, openAlerts } from "./github-helpers.mjs";
 import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import YAML from "yaml";
@@ -122,30 +122,36 @@ export const SECURITY_HARDENING_METRICS = {
 };
 
 export const SECURITY_REVIEW_METRICS = {
-  // Claude Code (Anthropic docs: Claude Code security).
+  // Independent AI security reviews across configured apps, bots, and pinned-SHA MERGE verdicts.
   "security.claude_review_share": {
-    source: "gh api graphql: the last 20 merged pullRequests: a head check run from an app in params.review_apps named like params.security_review, or a review or comment by a Bot whose login is in params.review_authors and whose first line starts with it",
+    source: "gh api graphql: the last 20 merged pullRequests: a head check run from an app in params.review_apps named like params.security_review, a review or comment by a Bot in params.review_authors whose first line starts with it, or a pinned-SHA Review: MERGE verdict",
     async run(L, { cfg }) {
       const all = await L.securityReviews();
       if (!all.length) return skip("no merged PRs yet");
       // Only the PRs that change a file params.review_paths names, when it names any.
-      const files = new Map((await L.merged()).map((p) => [p.number, (p.files?.nodes ?? []).map((f) => f.path)]));
+      const merged = await L.merged();
+      const files = new Map(merged.map((p) => [p.number, (p.files?.nodes ?? []).map((f) => f.path)]));
+      const headOf = new Map(merged.map((p) => [p.number, p.headRefOid]));
       const inScope = (p) => (files.get(p.number) ?? []).some((f) => cfg.reviewPaths.some((re) => re.test(f)));
       const pulls = cfg.reviewPaths.length ? all.filter(inScope) : all;
       if (!pulls.length) return skip("no merged PR among the last 20 changes a file params.review_paths names");
       const firstLine = (b) => String(b ?? "").split("\n").find((l) => l.trim()) ?? "";
-      // Only Claude's app or bot counts: anyone else's comment, however it is headed, never does.
-      // A User can take a bot's login (a "claude" account exists), so the author must be a Bot.
-      const byClaude = (n) => n.author?.__typename === "Bot" && cfg.reviewAuthors.includes(n.author.login);
+      // Trusted apps, Bots in reviewAuthors, or collaborator/member pinned-SHA MERGE verdicts count; outsiders do not.
+      const TRUSTED = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+      const byBot = (n) => n.author?.__typename === "Bot" && cfg.reviewAuthors.includes(n.author.login);
+      const hasVerdict = (n, oid) => cfg.reviewVerdict && (byBot(n) || TRUSTED.has(n.authorAssociation)) && String(n.body ?? "").split(/\r?\n/).some((line) => {
+        const m = cfg.reviewVerdict.exec(line.trim());
+        return Boolean(m && (!m[1] || (oid && String(oid).toLowerCase().startsWith(m[1].toLowerCase()))));
+      });
       const reviewed = pulls.filter((p) => {
         const suites = p.commits?.nodes?.[0]?.commit?.checkSuites?.nodes ?? [];
         const checks = suites.filter((cs) => cfg.reviewApps.includes(cs.app?.slug ?? "")).flatMap((cs) => cs.checkRuns?.nodes ?? []);
-        const notes = [...(p.comments?.nodes ?? []), ...(p.reviews?.nodes ?? [])].filter(byClaude);
-        return checks.some((c) => cfg.securityReview.check.test(c.name ?? "")) || notes.some((n) => cfg.securityReview.line.test(firstLine(n.body)));
+        const notes = [...(p.comments?.nodes ?? []), ...(p.reviews?.nodes ?? [])];
+        return checks.some((c) => cfg.securityReview.check.test(c.name ?? "")) || notes.some((n) => (byBot(n) && cfg.securityReview.line.test(firstLine(n.body))) || hasVerdict(n, headOf.get(p.number)));
       });
       const left = all.length - pulls.length;
       return measured(pct(reviewed.length, pulls.length), [
-        count("with a security review from Claude", reviewed.length),
+        count("with an independent AI security review", reviewed.length),
         count("merged PRs read", pulls.length),
         ...(left ? [count("merged PRs outside params.review_paths, left out", left)] : []),
       ]);
@@ -182,17 +188,18 @@ export const SECURITY_REVIEW_METRICS = {
     },
   },
 
-  // Consumption: what the paid features bill now.
-  "security.features_dollars_per_month": {
-    source: "gh api orgs/{owner}/settings/billing/advanced-security (active committers billed, per product) times the list price: Code Security $30, Secret Protection $19 per active committer a month (github.com/security/plans, read 2026-11-03)",
-    async run(L) {
-      if ((await L.repo()).owner?.type === "User") return skip("a user's repo has no organization billing to read");
-      const c = await L.committers();
-      const detail = [
-        { label: `Code Security: ${c.code_security} active committers`, value: c.code_security * PAID.code_security.price },
-        { label: `Secret Protection: ${c.secret_protection} active committers`, value: c.secret_protection * PAID.secret_protection.price },
-      ];
-      return measured(detail.reduce((n, d) => n + d.value, 0), detail);
+  // Consumption: variable pay-per-token API key secrets referenced in workflows (flat subscriptions exempt).
+  "security.variable_api_secrets": {
+    source: "state: .github/workflows/*.yml scanned for params.variable_api_secrets references under secrets.<NAME>",
+    async run(L, { cfg }) {
+      const files = await workflowsOr(L);
+      if (files.could_not_check) return files;
+      const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const hit = files.map((wf) => {
+        const active = String(wf.text ?? "").split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
+        return { file: wf.file, matched: cfg.variableApiSecrets.filter((s) => new RegExp(`\\bsecrets\\.${esc(s)}\\b`).test(active)) };
+      }).filter((h) => h.matched.length);
+      return measured(hit.length, [count("workflows checked", files.length), ...hit.map((h) => ({ label: `${h.file}: ${h.matched.join(", ")}`, value: h.matched.length, unit: "keys" }))]);
     },
   },
 };

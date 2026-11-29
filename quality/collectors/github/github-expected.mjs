@@ -69,11 +69,11 @@ export const EXPECTED = {
   "security.lockfile_registry_share": "no package-lock.json with a packages map at the root",
   "security.young_lockfile_packages": "no package-lock.json with a packages map at the root",
   "security.threat_model_current": "params.threat_model_covers in targets/github.json is empty: list the paths the threat model covers, such as the Worker's",
-  "security.claude_review_share": 50, // #20 by Claude's app, #18 by Claude's bot; #19 forged, #17 another app
+  "security.claude_review_share": 50, // #20 by AI review app, #18 by AI review bot; #19 forged User, #17 unconfigured app
 
   "security.latest_fix_days": 6, // the latest fix, Dependabot's of 2026-10-16, 6 days after it opened
   "security.oldest_open_alert_days": 32.8, // open since 2026-10-01T00:00Z
-  "security.features_dollars_per_month": 0,
+  "security.variable_api_secrets": 0, // fixture workflows use no pay-per-token model API keys
   "settings.main_protected": 1,
   "settings.required_checks": 2,
   "settings.dependabot_security_updates": 1,

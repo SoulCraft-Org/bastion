@@ -1,5 +1,5 @@
 {
-  "ideal": "Reporters have a private path, the threat model keeps up with its code, no alert outlives a week, and no paid security feature bills unasked.",
+  "ideal": "Reporters have a private path, the threat model stays current, workflows avoid metered API keys, and alerts fix in a week.",
   "parts": [
     {
       "part": "Security policy",
@@ -169,7 +169,7 @@
       "date": "2026-11-10"
     }
   ],
-  "quality": "A security policy with private reporting, a current threat model, and no secret a workflow or Claude can read.",
+  "quality": "A security policy with private reporting, a current threat model, independent AI review, and no secret a workflow or coding agent can read.",
   "speed": "No alert of any kind stays open more than a week.",
-  "consumption": "No paid security feature bills unless the organization bought it."
+  "consumption": "Free security scanning where public, with zero variable per-usage overages."
 }

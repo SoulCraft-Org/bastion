@@ -71,10 +71,11 @@ describe("targets/github.json", () => {
       threat_model_covers: [],
       threat_model_grace_days: 0,
       max_registry_reads: 100,
-      review_apps: ["claude"],
-      review_authors: ["claude"],
+      review_apps: ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus"],
+      review_authors: ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus-bot"],
       security_review: "",
       review_paths: [],
+      variable_api_secrets: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY", "COHERE_API_KEY", "TOGETHER_API_KEY", "GROQ_API_KEY", "FIREWORKS_API_KEY", "PERPLEXITY_API_KEY", "REPLICATE_API_TOKEN", "XAI_API_KEY"],
     });
   });
 
@@ -161,7 +162,6 @@ describe("collect() on the known-good fixture", async () => {
       "security.code_scanning_open",
       "security.secret_scanning_open",
       "security.code_quality_open",
-      "security.features_dollars_per_month",
     ]);
     for (const [id, m] of Object.entries(out)) {
       for (const d of m.detail ?? []) {
@@ -327,7 +327,7 @@ describe("last-N bases, no calendar windows (metrics-now spec, 2026-11-03)", () 
     const gh = fakeGh();
     await run({ gh });
     assert.ok(!gh.calls.some((c) => /search|actions\/(runs|jobs|workflows)/.test(c)), gh.calls.join(", "));
-    assert.equal(gh.calls.length, 34, gh.calls.join(", ")); // one of them actions/permissions, a settings read; one the board's workflows; one code quality's findings; one the open discussions; one the open milestones; one the cache usage; one the cache storage limit
+    assert.equal(gh.calls.length, 32, gh.calls.join(", ")); // one of them actions/permissions, a settings read; one the board's workflows; one code quality's findings; one the open discussions; one the open milestones; one the cache usage; one the cache storage limit
   });
 
   it("keeps the 20 latest merges, including one opened early but merged last", async () => {

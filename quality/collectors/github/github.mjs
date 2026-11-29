@@ -64,8 +64,8 @@
 //                    current (0)
 //   review_apps      GitHub App slugs whose check runs can be a security review
 //   review_authors   bot logins whose reviews and comments can be one, as
-//                    GraphQL gives them (claude, not claude[bot]); a user
-//                    account of the same name never counts
+//                    GraphQL gives them (no [bot]); User accounts never count.
+//                    Default config also accepts trusted pinned-SHA MERGE verdicts.
 //   security_review  a pattern naming a security review: a check run's name,
 //                    or the first line of a review or comment
 //   review_paths     globs of the files a security review is for, such as
