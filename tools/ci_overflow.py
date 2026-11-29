@@ -42,6 +42,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 CONFIG = os.path.join(".github", "ci-overflow.json")
 SETTLE = timedelta(seconds=60)  # runs created in the last minute wait for the next meter run
 SAFE = re.compile(r"[A-Za-z0-9 _.:;,()'-]*")  # one output value: no line break, no = or other control
+FREE_POOL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+HOSTED_PREFIXES = ("ubuntu", "windows", "macos")
 STOCK = {"label": "ubuntu-latest", "minutes": "", "artifact": ""}
 POOL_AGE = timedelta(minutes=75)  # tools/ci_pool.py's MAX_AGE: an older reading is stale
 POOL_SKEW = timedelta(minutes=5)  # a reading this far ahead of the runner's clock is still fresh
@@ -84,14 +86,16 @@ def lane_for(cfg: dict, label: str):
 
 
 def job_minutes(job: dict, lane: dict, now: datetime) -> float:
-    """A job's minutes on the lane: whole minutes, up, times its vCPUs over the lane's unit; 0 off the lane."""
-    hits = [m for m in (re.match(lane["match"], str(lab)) for lab in job.get("labels") or []) if m]
+    """A job's minutes on the lane: whole minutes, up, times its vCPUs and ARM weight over the unit; 0 off lane."""
+    hits = [(m, str(lab)) for lab in (job.get("labels") or []) for m in (re.match(lane["match"], str(lab)),) if m]
     if not hits or not job.get("started_at"):
         return 0
     end = when(job["completed_at"]) if job.get("completed_at") else now
     seconds = max(0.0, (end - when(job["started_at"])).total_seconds())
-    vcpus = int(hits[0].group(1)) if hits[0].groups() else lane["unit_vcpus"]
-    return math.ceil(seconds / 60) * vcpus / lane["unit_vcpus"]
+    match, label = hits[0]
+    vcpus = int(match.group(1)) if match.groups() else lane["unit_vcpus"]
+    weight = lane.get("arm_weight", 1.0) if label.endswith("-arm") else 1.0
+    return math.ceil(seconds / 60) * vcpus / lane["unit_vcpus"] * weight
 
 
 class Api:
@@ -280,31 +284,68 @@ def pooled(raw: str, label: str, fallback: str, now: datetime) -> dict:
     return {"label": pick, "minutes": minutes, "artifact": "", "reason": f"pool: {why or cost + ' dollars used'}; {pick}"}
 
 
+def fallback_of(env: dict, cfg: dict) -> str:
+    """Valid free self-hosted pool fallback when CI_FREE_POOL names a non-hosted, non-Blacksmith pool, else cfg['fallback']."""
+    pool = env.get("CI_FREE_POOL", "").strip()
+    if pool and FREE_POOL_RE.fullmatch(pool) and "blacksmith" not in pool.lower() and not pool.lower().startswith(HOSTED_PREFIXES):
+        return pool
+    return cfg["fallback"]
+
+
+def first_admitted(env: dict, cfg: dict):
+    """([admit_tuple...], first_reason_or_None) across comma-separated CI_OVERFLOW_RUNNER labels."""
+    raw = env.get("CI_OVERFLOW_RUNNER", "")
+    if "\n" in raw or "\r" in raw:
+        return [], "CI_OVERFLOW_RUNNER holds a line break"
+    ok, err = [], None
+    for lab in [p.strip() for p in raw.split(",")]:
+        res = admit({**env, "CI_OVERFLOW_RUNNER": lab}, cfg)
+        if isinstance(res, str):
+            err = err or res
+        else:
+            ok.append(res)
+    return ok, err
+
+
+def lane_choice(name: str, lane: dict, label: str, cfg: dict, api, now: datetime, env: dict, fallback: str, cache: dict) -> tuple:
+    """(active: bool, outputs, state) for one lane, memoized in cache by lane name."""
+    trusted = env.get("CI_OVERFLOW_SAVE") == "true"
+    budget = cfg["budget_calls"]["main" if trusted else "pull_request"]
+    if name not in cache:
+        start = period_start(now, lane["cycle_day"])
+        try:
+            cache[name] = (*meter(api, cfg, lane, read_state(api, cfg, name, start), now, budget, trusted), start, None)
+        except Exception as exc:  # fail open: fallback or next lane when data cannot be read
+            cache[name] = (0, False, None, start, type(exc).__name__)
+    minutes, complete, state, start, err = cache[name]
+    if err:
+        return False, {"label": fallback, "minutes": "", "artifact": "", "reason": f"could not read GitHub's run data ({err}); {fallback}"}, None
+    out = {"minutes": f"{minutes:g}", "artifact": f"ci-overflow-{name}-{iso(start)[:10]}"}
+    if not complete:
+        return False, {**out, "label": fallback, "reason": f"backlog over {budget} API calls; {fallback}"}, state
+    if minutes >= lane["stop"]:
+        return False, {**out, "label": fallback, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {fallback}"}, state
+    return True, {**out, "label": label, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {label}"}, state
+
+
 def decide(env: dict, cfg: dict, api, now: datetime) -> tuple:
-    """(outputs, state or None). Off, an unknown label, a backlog, the stop or an unreadable API: the fallback."""
-    fallback = cfg["fallback"]
+    """(outputs, state or None). Walks comma-separated CI_OVERFLOW_RUNNER lanes in order, falling back cleanly."""
+    fallback = fallback_of(env, cfg)
     off = {"label": fallback, "minutes": "", "artifact": ""}
-    admitted = admit(env, cfg)
-    if isinstance(admitted, str):
-        return {**off, "reason": admitted}, None
-    name, lane, label, cfg = admitted
+    ok, err = first_admitted(env, cfg)
+    if not ok:
+        return {**off, "reason": err}, None
     if env.get("CI_POOL_STOP", "").strip() == "1":  # the org's own flag: a repo's CI_POOL shadows vars.CI_POOL, not this
         return {**off, "reason": f"the org's pool reading says stop (CI_POOL_STOP); {fallback}"}, None
     if env.get("CI_POOL", "").strip():
-        return pooled(env["CI_POOL"], label, fallback, now), None
-    start = period_start(now, lane["cycle_day"])
-    trusted = env.get("CI_OVERFLOW_SAVE") == "true"
-    budget = cfg["budget_calls"]["main" if trusted else "pull_request"]
-    try:
-        minutes, complete, state = meter(api, cfg, lane, read_state(api, cfg, name, start), now, budget, trusted)
-    except Exception as exc:  # fail open: GitHub's runner, never the lane, when the data cannot be read
-        return {**off, "reason": f"could not read GitHub's run data ({type(exc).__name__}); {fallback}"}, None
-    out = {"minutes": f"{minutes:g}", "artifact": f"ci-overflow-{name}-{iso(start)[:10]}"}
-    if not complete:
-        return {**out, "label": fallback, "reason": f"backlog over {budget} API calls; {fallback}"}, state
-    if minutes >= lane["stop"]:
-        return {**out, "label": fallback, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {fallback}"}, state
-    return {**out, "label": label, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {label}"}, state
+        return pooled(env["CI_POOL"], ok[0][2], fallback, now), None
+    cache, last = {}, (off, None)
+    for name, lane, label, lcfg in ok:
+        active, out, state = lane_choice(name, lane, label, lcfg, api, now, env, fallback, cache)
+        if active:
+            return out, state
+        last = (out, state)
+    return last
 
 
 def safe(out: dict) -> dict:

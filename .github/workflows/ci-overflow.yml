@@ -33,6 +33,10 @@ on:
         description: The caller's workflow files whose jobs take the lane, comma-separated. Empty meters the calling workflow alone
         type: string
         default: ""
+      pool:
+        description: Optional free self-hosted runner label used to run the chooser and as fallback when metered lanes stop
+        type: string
+        default: ""
     outputs:
       label:
         description: The runner label for ci-standard.yml's runner input; ubuntu-latest whenever the lane is off, full or unread
@@ -44,7 +48,7 @@ permissions: {}
 
 jobs:
   runner:
-    runs-on: ubuntu-slim
+    runs-on: ${{ inputs.pool != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && inputs.pool || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -98,6 +102,8 @@ jobs:
           CONFIG = os.path.join(".github", "ci-overflow.json")
           SETTLE = timedelta(seconds=60)  # runs created in the last minute wait for the next meter run
           SAFE = re.compile(r"[A-Za-z0-9 _.:;,()'-]*")  # one output value: no line break, no = or other control
+          FREE_POOL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+          HOSTED_PREFIXES = ("ubuntu", "windows", "macos")
           STOCK = {"label": "ubuntu-latest", "minutes": "", "artifact": ""}
           POOL_AGE = timedelta(minutes=75)  # tools/ci_pool.py's MAX_AGE: an older reading is stale
           POOL_SKEW = timedelta(minutes=5)  # a reading this far ahead of the runner's clock is still fresh
@@ -140,14 +146,16 @@ jobs:
 
 
           def job_minutes(job: dict, lane: dict, now: datetime) -> float:
-              """A job's minutes on the lane: whole minutes, up, times its vCPUs over the lane's unit; 0 off the lane."""
-              hits = [m for m in (re.match(lane["match"], str(lab)) for lab in job.get("labels") or []) if m]
+              """A job's minutes on the lane: whole minutes, up, times its vCPUs and ARM weight over the unit; 0 off lane."""
+              hits = [(m, str(lab)) for lab in (job.get("labels") or []) for m in (re.match(lane["match"], str(lab)),) if m]
               if not hits or not job.get("started_at"):
                   return 0
               end = when(job["completed_at"]) if job.get("completed_at") else now
               seconds = max(0.0, (end - when(job["started_at"])).total_seconds())
-              vcpus = int(hits[0].group(1)) if hits[0].groups() else lane["unit_vcpus"]
-              return math.ceil(seconds / 60) * vcpus / lane["unit_vcpus"]
+              match, label = hits[0]
+              vcpus = int(match.group(1)) if match.groups() else lane["unit_vcpus"]
+              weight = lane.get("arm_weight", 1.0) if label.endswith("-arm") else 1.0
+              return math.ceil(seconds / 60) * vcpus / lane["unit_vcpus"] * weight
 
 
           class Api:
@@ -336,31 +344,68 @@ jobs:
               return {"label": pick, "minutes": minutes, "artifact": "", "reason": f"pool: {why or cost + ' dollars used'}; {pick}"}
 
 
+          def fallback_of(env: dict, cfg: dict) -> str:
+              """Valid free self-hosted pool fallback when CI_FREE_POOL names a non-hosted, non-Blacksmith pool, else cfg['fallback']."""
+              pool = env.get("CI_FREE_POOL", "").strip()
+              if pool and FREE_POOL_RE.fullmatch(pool) and "blacksmith" not in pool.lower() and not pool.lower().startswith(HOSTED_PREFIXES):
+                  return pool
+              return cfg["fallback"]
+
+
+          def first_admitted(env: dict, cfg: dict):
+              """([admit_tuple...], first_reason_or_None) across comma-separated CI_OVERFLOW_RUNNER labels."""
+              raw = env.get("CI_OVERFLOW_RUNNER", "")
+              if "\n" in raw or "\r" in raw:
+                  return [], "CI_OVERFLOW_RUNNER holds a line break"
+              ok, err = [], None
+              for lab in [p.strip() for p in raw.split(",")]:
+                  res = admit({**env, "CI_OVERFLOW_RUNNER": lab}, cfg)
+                  if isinstance(res, str):
+                      err = err or res
+                  else:
+                      ok.append(res)
+              return ok, err
+
+
+          def lane_choice(name: str, lane: dict, label: str, cfg: dict, api, now: datetime, env: dict, fallback: str, cache: dict) -> tuple:
+              """(active: bool, outputs, state) for one lane, memoized in cache by lane name."""
+              trusted = env.get("CI_OVERFLOW_SAVE") == "true"
+              budget = cfg["budget_calls"]["main" if trusted else "pull_request"]
+              if name not in cache:
+                  start = period_start(now, lane["cycle_day"])
+                  try:
+                      cache[name] = (*meter(api, cfg, lane, read_state(api, cfg, name, start), now, budget, trusted), start, None)
+                  except Exception as exc:  # fail open: fallback or next lane when data cannot be read
+                      cache[name] = (0, False, None, start, type(exc).__name__)
+              minutes, complete, state, start, err = cache[name]
+              if err:
+                  return False, {"label": fallback, "minutes": "", "artifact": "", "reason": f"could not read GitHub's run data ({err}); {fallback}"}, None
+              out = {"minutes": f"{minutes:g}", "artifact": f"ci-overflow-{name}-{iso(start)[:10]}"}
+              if not complete:
+                  return False, {**out, "label": fallback, "reason": f"backlog over {budget} API calls; {fallback}"}, state
+              if minutes >= lane["stop"]:
+                  return False, {**out, "label": fallback, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {fallback}"}, state
+              return True, {**out, "label": label, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {label}"}, state
+
+
           def decide(env: dict, cfg: dict, api, now: datetime) -> tuple:
-              """(outputs, state or None). Off, an unknown label, a backlog, the stop or an unreadable API: the fallback."""
-              fallback = cfg["fallback"]
+              """(outputs, state or None). Walks comma-separated CI_OVERFLOW_RUNNER lanes in order, falling back cleanly."""
+              fallback = fallback_of(env, cfg)
               off = {"label": fallback, "minutes": "", "artifact": ""}
-              admitted = admit(env, cfg)
-              if isinstance(admitted, str):
-                  return {**off, "reason": admitted}, None
-              name, lane, label, cfg = admitted
+              ok, err = first_admitted(env, cfg)
+              if not ok:
+                  return {**off, "reason": err}, None
               if env.get("CI_POOL_STOP", "").strip() == "1":  # the org's own flag: a repo's CI_POOL shadows vars.CI_POOL, not this
                   return {**off, "reason": f"the org's pool reading says stop (CI_POOL_STOP); {fallback}"}, None
               if env.get("CI_POOL", "").strip():
-                  return pooled(env["CI_POOL"], label, fallback, now), None
-              start = period_start(now, lane["cycle_day"])
-              trusted = env.get("CI_OVERFLOW_SAVE") == "true"
-              budget = cfg["budget_calls"]["main" if trusted else "pull_request"]
-              try:
-                  minutes, complete, state = meter(api, cfg, lane, read_state(api, cfg, name, start), now, budget, trusted)
-              except Exception as exc:  # fail open: GitHub's runner, never the lane, when the data cannot be read
-                  return {**off, "reason": f"could not read GitHub's run data ({type(exc).__name__}); {fallback}"}, None
-              out = {"minutes": f"{minutes:g}", "artifact": f"ci-overflow-{name}-{iso(start)[:10]}"}
-              if not complete:
-                  return {**out, "label": fallback, "reason": f"backlog over {budget} API calls; {fallback}"}, state
-              if minutes >= lane["stop"]:
-                  return {**out, "label": fallback, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {fallback}"}, state
-              return {**out, "label": label, "reason": f"{minutes:g} of {lane['stop']} {name} minutes; {label}"}, state
+                  return pooled(env["CI_POOL"], ok[0][2], fallback, now), None
+              cache, last = {}, (off, None)
+              for name, lane, label, lcfg in ok:
+                  active, out, state = lane_choice(name, lane, label, lcfg, api, now, env, fallback, cache)
+                  if active:
+                      return out, state
+                  last = (out, state)
+              return last
 
 
           def safe(out: dict) -> dict:
@@ -419,21 +464,22 @@ jobs:
           cat > "$RUNNER_TEMP/ci-overflow.json" <<'CI_OVERFLOW_JSON'
           {
             "version": 1,
-            "$comment": "The overflow lanes tools/ci_overflow.py meters. The repo variable CI_OVERFLOW_RUNNER names one lane's label; unset is off, and every job runs on fallback. A second lane is one more entry here. workflows are the files whose heavy jobs take the chosen label; a caller of ci-overflow.yml names its own. A lane's repos are the only repos it serves: its free minutes are per organization and the meter reads one repo, so a second repo takes the org's pool meter instead: with CI_POOL set, the chooser reads that and ignores repos. Empty repos: the lane is off, as in Git Crafter, whose public repo runs free on GitHub's runners. budget_calls caps the GitHub API calls one meter run spends; a backlog over it means GitHub's runner. templates/ci/DECISIONS.md, 2026-11-10, 2026-11-11 and 2026-11-20.",
+            "$comment": "The overflow lanes tools/ci_overflow.py meters. CI_OVERFLOW_RUNNER names one lane label or a comma-separated failover priority list; unset falls back cleanly (CI_FREE_POOL when safe, else ubuntu-latest). workflows are the files whose heavy jobs take the chosen label; a caller of ci-overflow.yml names its own. A lane's repos are the only repos it serves: its free minutes are per organization and the meter reads one repo, so a second repo takes the org's pool meter instead: with CI_POOL set, the chooser reads that and ignores repos. Empty repos: the lane is off, as in Git Crafter, whose public repo runs free on GitHub's runners. budget_calls caps the GitHub API calls one meter run spends; a backlog over it means fallback. templates/ci/DECISIONS.md, 2026-11-10, 2026-11-11, 2026-11-20, and 2026-11-29.",
             "fallback": "ubuntu-latest",
             "workflows": ["pages.yml", "verify.yml"],
             "trusted_branch": "main",
             "budget_calls": {"main": 400, "pull_request": 80},
             "lanes": {
               "blacksmith": {
-                "labels": ["blacksmith-2vcpu-ubuntu-2404"],
+                "labels": ["blacksmith-2vcpu-ubuntu-2404", "blacksmith-2vcpu-ubuntu-2404-arm"],
                 "repos": [],
                 "match": "^blacksmith-(\\d+)vcpu-",
+                "arm_weight": 0.625,
                 "unit_vcpus": 2,
                 "free": 3000,
                 "stop": 2700,
                 "cycle_day": 1,
-                "source": "docs.blacksmith.sh/blacksmith-runners/overview, read 2026-11-10: 3000 x64 2vCPU minutes a month per organization; a 4vCPU minute counts 2. Labels from the same page. No card on file, so the stop is this meter (the owner, 2026-11-04)"
+                "source": "docs.blacksmith.sh/blacksmith-runners/overview, read 2026-11-10 and 2026-11-20: 3,000 x64 or 4,800 ARM 2vCPU minutes a month per organization (0.625 ARM weight, $12 credit); a 4vCPU minute counts 2. Labels from the same page. No card on file, so the stop is this meter (the owner, 2026-11-04)"
               }
             }
           }
@@ -443,6 +489,7 @@ jobs:
         continue-on-error: true
         env:
           CI_OVERFLOW_RUNNER: ${{ vars.CI_OVERFLOW_RUNNER }}
+          CI_FREE_POOL: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (inputs.pool || vars.CI_FREE_POOL) || '' }}
           CI_POOL: ${{ vars.CI_POOL }}
           CI_POOL_STOP: ${{ vars.CI_POOL_STOP }}
           CI_OVERFLOW_WORKFLOWS: ${{ inputs.workflows || github.workflow_ref }}
