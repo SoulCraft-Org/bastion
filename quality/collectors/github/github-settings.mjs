@@ -46,7 +46,7 @@ const patterns = (params, key, flags) =>
 // The security review pattern as a check-name test and a comment-line test.
 function reviewPatterns(src) {
   try {
-    return { check: new RegExp(src, "i"), line: new RegExp(`^\\W*(?:claude\\s+)?(?:${src})`, "i") };
+    return { check: new RegExp(src, "i"), line: new RegExp(`^\\W*(?:[a-z0-9-]+\\s+)?(?:${src})`, "i") };
   } catch (err) {
     throw new ConfigError(`params.security_review in ${TARGETS_FILE}: ${err.message}`);
   }
@@ -87,33 +87,25 @@ export function projectSettings(params, repo) {
   };
 }
 
-const DEFAULT_REVIEW_APPS = ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus"];
-const DEFAULT_REVIEW_AUTHORS = ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus-bot", "github-actions"];
-const DEFAULT_VERDICT = /^Review:\s*MERGE\s+at\s+[0-9a-f]{7,40}\b/i;
-const DEFAULT_VARIABLE_API_SECRETS = [
-  "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY",
-  "MISTRAL_API_KEY", "COHERE_API_KEY", "TOGETHER_API_KEY", "GROQ_API_KEY", "FIREWORKS_API_KEY",
-  "PERPLEXITY_API_KEY", "REPLICATE_API_TOKEN", "XAI_API_KEY",
-];
+const DEFAULT_APPS = ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus"];
+const DEFAULT_AUTHORS = ["claude", "gemini-code-assist", "copilot-pull-request-reviewer", "codysseus-bot"];
+const DEFAULT_VERDICT = /^Review:\s*MERGE\s+at\s+([0-9a-f]{7,40})\b/i;
+const DEFAULT_API_SECRETS = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY", "COHERE_API_KEY", "TOGETHER_API_KEY", "GROQ_API_KEY", "FIREWORKS_API_KEY", "PERPLEXITY_API_KEY", "REPLICATE_API_TOKEN", "XAI_API_KEY"];
 
-// The review params: review apps and authors, security review pattern, verdict pattern, paths, and variable API keys.
+// The review params: apps, authors, security review, verdict, paths, and variable API keys.
 function reviewSettings(params) {
-  const reviewAuthors = listOr(params, "review_authors", DEFAULT_REVIEW_AUTHORS);
-  const customAuthors = params.review_authors !== undefined && (
-    reviewAuthors.length !== DEFAULT_REVIEW_AUTHORS.length ||
-    reviewAuthors.some((a) => !DEFAULT_REVIEW_AUTHORS.includes(a))
-  );
-  let reviewVerdict = null;
-  if (params.review_verdict !== false && (params.review_verdict !== undefined || !customAuthors)) {
-    reviewVerdict = params.review_verdict ? new RegExp(params.review_verdict, "i") : DEFAULT_VERDICT;
-  }
+  const reviewAuthors = listOr(params, "review_authors", DEFAULT_AUTHORS);
+  const custom = params.review_authors !== undefined && (reviewAuthors.length !== DEFAULT_AUTHORS.length || reviewAuthors.some((a) => !DEFAULT_AUTHORS.includes(a)));
+  const reviewVerdict = params.review_verdict === false || (custom && params.review_verdict === undefined)
+    ? null
+    : (params.review_verdict ? patterns({ review_verdict: [params.review_verdict] }, "review_verdict", "i")[0] : DEFAULT_VERDICT);
   return {
-    reviewApps: listOr(params, "review_apps", DEFAULT_REVIEW_APPS),
+    reviewApps: listOr(params, "review_apps", DEFAULT_APPS),
     reviewAuthors,
     reviewVerdict,
     securityReview: reviewPatterns(params.security_review || "security[- ]?review"),
     reviewPaths: list(params, "review_paths").map(globRegex),
-    variableApiSecrets: listOr(params, "variable_api_secrets", DEFAULT_VARIABLE_API_SECRETS),
+    variableApiSecrets: listOr(params, "variable_api_secrets", DEFAULT_API_SECRETS),
   };
 }
 

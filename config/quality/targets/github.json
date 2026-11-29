@@ -56,7 +56,7 @@
  {
   "id": "security.claude_review_share",
   "drop": true,
-  "goal_source": "the owner, 2026-11-05: Git Crafter's own repo runs no CI Claude review (it spends subscription tokens on every PR; the merge review covers review). #838 (2026-11-11) adds one on sensitive paths only; it comments as github-actions, which review_authors does not list",
+  "goal_source": "the owner, 2026-11-05: Git Crafter's own repo runs no CI review across every PR (review runs at merge). #838 (2026-11-11) comments on sensitive paths via github-actions, which default review_authors excludes",
   "params": {
    "review_paths": [
     "**/*.mjs",

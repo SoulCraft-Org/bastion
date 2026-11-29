@@ -214,8 +214,8 @@ async function securityReviews(L, gh, owner, name) {
   if (!pulls.length) return [];
   const aliases = pulls.map(
     (p) => `p${p.number}: pullRequest(number: ${p.number}) { number
-          comments(last: 20) { nodes { body author { __typename login } } }
-          reviews(last: 20) { nodes { body author { __typename login } } }
+          comments(last: 20) { nodes { body authorAssociation author { __typename login } } }
+          reviews(last: 20) { nodes { body authorAssociation author { __typename login } } }
           commits(last: 1) { nodes { commit { checkSuites(first: 20) { nodes { app { slug } checkRuns(first: 30) { nodes { name } } } } } } } }`,
   );
   const data = await gh.graphql(`query SecurityReviews($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${aliases.join(" ")} } }`, { owner, name });

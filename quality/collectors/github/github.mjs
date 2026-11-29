@@ -62,11 +62,10 @@
 //                    Worker's; a change there after the model's makes it stale
 //   threat_model_grace_days  days the model may trail that code and still read
 //                    current (0)
-//   review_apps      GitHub App slugs whose check runs can be an AI security review
+//   review_apps      GitHub App slugs whose check runs can be a security review
 //   review_authors   bot logins whose reviews and comments can be one, as
-//                    GraphQL gives them (without [bot]); a User account
-//                    of the same name never counts. When defaults apply,
-//                    pinned-SHA "Review: MERGE at <sha>" verdicts also count.
+//                    GraphQL gives them (no [bot]); User accounts never count.
+//                    Default config also accepts trusted pinned-SHA MERGE verdicts.
 //   security_review  a pattern naming a security review: a check run's name,
 //                    or the first line of a review or comment
 //   review_paths     globs of the files a security review is for, such as

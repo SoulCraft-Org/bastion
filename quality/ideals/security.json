@@ -1,5 +1,5 @@
 {
-  "ideal": "Reporters have a private path, the threat model keeps up with its code, no alert outlives a week, and no paid security feature bills unasked.",
+  "ideal": "Reporters have a private path, the threat model stays current, workflows avoid metered API keys, and alerts fix in a week.",
   "parts": [
     {
       "part": "Security policy",

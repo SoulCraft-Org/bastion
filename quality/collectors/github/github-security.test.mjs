@@ -83,7 +83,6 @@ describe("Security and quality: GitHub's five features, their findings, fix time
         rest: {
           ...REST,
           [`repos/${REPO}/code-quality/setup`]: broken,
-          [`orgs/fixture-org/settings/billing/advanced-security?advanced_security_product=code_security`]: refused,
         },
         graphql: { ...GRAPHQL, VulnerabilityAlerts: { __error: { message: "Must have admin rights to Repository." } } },
       }),
@@ -119,11 +118,10 @@ describe("Security and quality: GitHub's five features, their findings, fix time
     for (const id of ["security.code_quality_on", "security.code_quality_open"]) assert.ok(both[id].could_not_check, `${id}: neither call reads, so not measured`);
   });
 
-  it("does not emit removed security subscription fee metrics and flags variable API key secrets in workflows", async () => {
+  it("removes subscription fee metric and flags variable API keys in workflows", async () => {
     const out = await run();
     assert.equal(out["security.features_dollars_per_month"], undefined);
     assert.equal(out["security.variable_api_secrets"].value, 0);
-
     const dir = mkdtempSync(path.join(tmpdir(), "gh-var-secrets-"));
     try {
       mkdirSync(path.join(dir, ".github", "workflows"), { recursive: true });
@@ -132,9 +130,7 @@ describe("Security and quality: GitHub's five features, their findings, fix time
       const flagged = await run({ root: dir });
       assert.equal(flagged["security.variable_api_secrets"].value, 1);
       assert.match(flagged["security.variable_api_secrets"].detail[1].label, /paid\.yml: OPENAI_API_KEY/);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
   it("counts malware apart from vulnerabilities, and an alert of any age", async () => {
@@ -557,10 +553,14 @@ describe("Security and quality: Actions hardening, supply chain and Claude Code"
 
     const base = structuredClone(GRAPHQL);
     const reviews = base.SecurityReviews.repository;
-    reviews.p19.comments.nodes = [{ author: { __typename: "User", login: "independent-reviewer" }, body: "Review: MERGE at deadbeef\nNo findings." }];
+    reviews.p19.comments.nodes = [{ authorAssociation: "NONE", author: { __typename: "User", login: "outsider" }, body: "Review: MERGE at 1919191" }];
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 50, "outsider verdict rejected");
+    reviews.p19.comments.nodes = [{ authorAssociation: "MEMBER", author: { __typename: "User", login: "independent-reviewer" }, body: "Review: MERGE at deadbeef" }];
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 50, "wrong SHA rejected");
+    reviews.p19.comments.nodes = [{ authorAssociation: "MEMBER", author: { __typename: "User", login: "independent-reviewer" }, body: "Review: MERGE at 1919191\nNo findings." }];
     reviews.p17.commits.nodes[0].commit.checkSuites.nodes[0].app.slug = "gemini-code-assist";
-    const agnostic = await run({ gh: fakeGh({ graphql: base }) });
-    assert.equal(agnostic["security.claude_review_share"].value, 100, "Gemini Code Assist app check (#17) and pinned-SHA MERGE verdict (#19) count equally");
+    assert.equal((await run({ gh: fakeGh({ graphql: base }) }))["security.claude_review_share"].value, 100, "Gemini + trusted verdict count");
+    assert.match((await run({ params: { ...PARAMS, review_verdict: "[" } }))["security.claude_review_share"].could_not_check, /params\.review_verdict/);
   });
 
   it("scores only the PRs that change a file params.review_paths names", async () => {
