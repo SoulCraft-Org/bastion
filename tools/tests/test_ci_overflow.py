@@ -115,6 +115,14 @@ def checks(tool, cfg):
     yield "off: GitHub's runner, no call", decide({}, off)[0]["label"] == "ubuntu-latest" and off.calls == 0
     yield "an unknown label: GitHub's runner", decide({"CI_OVERFLOW_RUNNER": "self-hosted"}, off)[0]["label"] == "ubuntu-latest" and off.calls == 0
     yield "rounds up and weights by vCPUs", (tool.job_minutes(job(LANE, 0.5), lane, NOW), tool.job_minutes(job("blacksmith-4vcpu-ubuntu-2404", 1.5), lane, NOW)) == (1, 4)
+    yield "weights ARM Blacksmith minutes by arm_weight", tool.job_minutes(job("blacksmith-2vcpu-ubuntu-2404-arm", 1), lane, NOW) == 0.625
+    two_lane = copy.deepcopy(cfg)
+    two_lane["lanes"]["free_pool"] = {**lane, "labels": ["free-arm-2vcpu"], "match": r"^free-arm-(\d+)vcpu-", "stop": 100, "repos": [REPO]}
+    both_env = {**ON, "CI_OVERFLOW_RUNNER": f"{LANE},free-arm-2vcpu"}
+    over_first = FakeApi([seed_run(1, 300, [job(LANE, 2700, ago=290), job("free-arm-2vcpu", 10, ago=290)])])
+    yield "multi-lane failover switches to next active lane", decide(both_env, over_first, two_lane)[0]["label"] == "free-arm-2vcpu"
+    yield "valid CI_FREE_POOL becomes fallback on stop", decide({**ON, "CI_FREE_POOL": "my-free-pool"}, one_run(2700))[0]["label"] == "my-free-pool"
+    yield "invalid CI_FREE_POOL falls back to ubuntu-latest", decide({**ON, "CI_FREE_POOL": "ubuntu-latest-large"}, one_run(2700))[0]["label"] == "ubuntu-latest"
     yield "a skipped job counts 0", tool.job_minutes({"labels": [LANE], "started_at": t(5), "completed_at": t(6)}, lane, NOW) == 0
     yield "cycle start", (tool.iso(tool.period_start(NOW, 1)), tool.iso(tool.period_start(NOW, 25)), tool.iso(tool.period_start(datetime(2026, 1, 3, tzinfo=timezone.utc), 5))) == (
         "2026-11-01T00:00:00Z", "2026-10-25T00:00:00Z", "2025-12-05T00:00:00Z")
