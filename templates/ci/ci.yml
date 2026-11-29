@@ -1,9 +1,9 @@
 name: ci
 
-# The Git Crafter CI standard (templates/ci/README.md): this repo calls Git Crafter's reusable workflow, which runs each
-# job on GitHub's standard hosted runners. Copy this file to .github/workflows/ci.yml and set the paths and
-# commands. It pins a Git Crafter release by full commit SHA with its version comment, such as # v7.0.0; Dependabot's
-# github-actions entry bumps it.
+# The Git Crafter CI standard (templates/ci/README.md): calls Git Crafter's reusable workflow with automatic
+# failover from free pools and subsidized overflow lanes (ci-overflow.yml) to included GitHub minutes under the
+# org's $0 overage budget. Copy to .github/workflows/ci.yml and set paths and commands. Dependabot bumps all
+# Git Crafter SHA pins together via github-actions.
 on:
   pull_request:
   push:
@@ -18,9 +18,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  runner:
+    if: vars.CI_OVERFLOW_RUNNER != ''
+    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    permissions:
+      actions: read
+    with:
+      workflows: ci.yml
+
   ci:
+    needs: runner
+    if: ${{ !cancelled() }}
     uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
     with:
+      runner: ${{ needs.runner.outputs.label }}
       paths: |
         src/**
         package.json

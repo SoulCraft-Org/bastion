@@ -34,15 +34,14 @@ a file these paths match.
 | `tools/ci_standard.py`, run in the workflow at the caller's pin, says whether a repo follows the standard | Git Crafter |
 | It runs on GitHub's pool, or on a free self-hosted `pool` label with an exception ([POOL](../templates/ci/POOL.md)). `ubuntu-slim` takes short jobs, since Linux 1-core bills at a third of 2-core. `ubuntu-latest` takes standard ones | [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
 | Hard stop: the budget `ci.budget` names. No pool runs without one | `account.json` |
-| Overflow: only the lane `ci.overflow` names, and only once the stop it names exists | `account.json` |
-| One Blacksmith meter per org, `templates/ci/ci-pool.yml`, replaces per-repo shares. It reads Blacksmith's estimated cost against its $12 credit, writes the org variable `CI_POOL`, and closes every `Blacksmith*` runner group at its hard stop | Git Crafter `templates/ci/CI-POOL.md` |
+| Overflow & failover | `ci-overflow.yml` takes one lane label or a comma-separated failover list, plus optional `pool` (`vars.CI_FREE_POOL`). When a lane nears its stop or `CI_POOL_STOP=1`, it fails over automatically to the next free pool or subsidized lane | `templates/ci/README.md` |
 | Paid security features stay off unless `ci.paid_features` lists one; the free secret scan and Dependabot stay on | `account.json` |
 
 | Runner labels | Rule |
 |---|---|
-| CI jobs | run inside `ci-standard.yml`, on `ubuntu-slim` or `ubuntu-latest`. Its standard job takes a lane label only from `ci-overflow.yml`, which a caller opts in to with `actions: read`. The lane holds while the org's `CI_POOL` reading is under its stop, or the repo's own meter where an org has no pool |
+| CI jobs | run inside `ci-standard.yml`, or opt into `ci-overflow.yml` with `actions: read` for automatic failover across free pools, subsidized credits, and included GitHub minutes under `$0` caps |
 | Blacksmith | a label only through that chooser, and never a sticky disk or Docker layer cache action. The `blacksmith` rule fails both, with no exception |
-| Any other workflow | hard-codes `ubuntu-slim` or a standard GitHub-hosted label |
+| Verified overflow workflows (`pages.yml`, callers of `ci-overflow.yml`) | pass `runner` automatically when they call `ci-overflow.yml` in a `runner` job and guard fallback through allowlisted `fromJSON(...)` lanes plus optional `vars.CI_FREE_POOL` |
 | `CI_RUNNER` | reaches a job only through the shared `cloud-test` validator |
 | Any other label | needs an exception with a reason in `<repo>/.github/ci-standard.json` |
 

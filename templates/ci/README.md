@@ -72,8 +72,9 @@ flowchart LR
 
 | Do | How |
 | --- | --- |
-| On | `gh variable set CI_OVERFLOW_RUNNER --body blacksmith-2vcpu-ubuntu-2404` |
+| Failover order | `vars.CI_OVERFLOW_RUNNER` takes one label or a comma-separated list (e.g. `blacksmith-2vcpu-ubuntu-2404-arm,blacksmith-2vcpu-ubuntu-2404`); `vars.CI_FREE_POOL` adds a free self-hosted pool fallback before `ubuntu-latest` |
+| On | `gh variable set CI_OVERFLOW_RUNNER --body blacksmith-2vcpu-ubuntu-2404-arm,blacksmith-2vcpu-ubuntu-2404` |
 | Off | `gh variable delete CI_OVERFLOW_RUNNER` |
-| Opt in | a `runner` job that calls `ci-overflow.yml` with `actions: read`, and `runner:` its label on the `ci` job ([example](../../.github/workflows/ci-overflow.yml)). `pages.yml` is in already |
-| Meter | `runner` job log, [DECISIONS.md](DECISIONS.md) |
+| Opt in | Both [ci.yml](ci.yml) and [pages.yml](pages.yml) starters include the `runner` overflow job (`ci-overflow.yml`), passing cleanly with zero manual `.github/ci-standard.json` overrides |
+| Meter | `runner` job log, [CI pool](CI-POOL.md), [DECISIONS.md](DECISIONS.md) |
 | New lane | a `lanes` entry, `.github/ci-overflow.json` |

@@ -1,10 +1,9 @@
 name: pages
 
-# Git Crafter's pages for this repo (Git Crafter templates/ci/README.md): the Process page and the Quality, Speed and
-# Consumption page, built by Git Crafter's actions/pages from the two starter configs and published to GitHub Pages.
-# Copy this file to .github/workflows/pages.yml. Keep the pin a full commit SHA with its version comment, such as # v7.0.0; Dependabot's
-# github-actions entry bumps it with ci.yml's. A pull request builds the pages and runs the docs.unmapped gate, so its
-# trigger lists the doc globs; only a push to main publishes.
+# Git Crafter's pages for this repo (templates/ci/README.md): the Process page and the Quality, Speed and Consumption
+# page, built from the starter configs and published to GitHub Pages. Automatically fails over between free/subsidized
+# overflow lanes (vars.CI_OVERFLOW_RUNNER) and free org pools (vars.CI_FREE_POOL) before falling back to ubuntu-latest.
+# Dependabot's github-actions entry bumps both Git Crafter SHA pins together.
 on:
   push:
     branches: [main]
@@ -24,8 +23,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  runner:
+    if: vars.CI_OVERFLOW_RUNNER != ''
+    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    permissions:
+      actions: read
+    with:
+      workflows: pages.yml
+
   build:
-    runs-on: ubuntu-latest
+    needs: runner
+    if: ${{ !cancelled() }}
+    runs-on: ${{ contains(fromJSON('["blacksmith-2vcpu-ubuntu-2404","blacksmith-2vcpu-ubuntu-2404-arm"]'), needs.runner.outputs.label) && needs.runner.outputs.label || vars.CI_FREE_POOL != '' && vars.CI_FREE_POOL || 'ubuntu-latest' }}
     timeout-minutes: 15
     # The collectors read this repo's pull requests, runs, checks and issues; a read refused is not measured.
     permissions:
@@ -34,8 +43,6 @@ jobs:
       checks: read
       issues: read
       pull-requests: read
-      # The commit statuses of merged pull requests (a `review` status is one); without it the pull request counts are not measured.
-      statuses: read
       # Dependabot's open alerts, read live on every run; without it they come from the last local snapshot.
       vulnerability-alerts: read
     steps:

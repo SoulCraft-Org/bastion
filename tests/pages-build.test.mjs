@@ -143,7 +143,7 @@ test("the Process starter's README names every library map, marks the ones the c
 
 test("the CI templates pin the engine at one full SHA with one release tag comment", () => {
   const pins = ["ci.yml", "pages.yml"].flatMap((f) => [...readFileSync(join(ROOT, "templates/ci", f), "utf8").matchAll(/SoulCraft-Org\/git-crafter\/\S+@(\S+ # \S+)/g)].map((m) => m[1]));
-  assert.equal(pins.length, 2, "ci.yml and pages.yml each pin the engine once");
+  assert.ok(pins.length >= 2, "ci.yml and pages.yml pin the engine and overflow workflows");
   assert.equal(new Set(pins).size, 1, `one pin: ${pins.join(", ")}`);
   assert.match(pins[0], /^[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
 });
