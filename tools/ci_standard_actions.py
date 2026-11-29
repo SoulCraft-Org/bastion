@@ -86,3 +86,35 @@ def pool_findings(where: str, uses: str, with_) -> list:
     if not POOL_LABEL_RE.fullmatch(text) or "blacksmith" in text.lower() or text.lower().startswith(HOSTED_PREFIXES):
         found.append(("pool", where, "pool is one literal self-hosted label of letters, digits, dot, dash and underscore: no expression, space, comma, Blacksmith or GitHub-hosted name, and no exception"))
     return found
+
+
+POOL_PREFIX = r"inputs\.pool != '' && inputs\.pool \|\| "
+POOL_SLIM_RE = re.compile(r"\$\{\{ " + POOL_PREFIX + r"'ubuntu-slim' \}\}")
+CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| .*?vars\.CI_FREE_POOL.*?inputs\.runner)? \|\| 'ubuntu-latest' \}\}")
+OVERFLOW_RE = re.compile(r"(?:[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)|\.)/\.github/workflows/ci-overflow\.ya?ml(?:@[0-9a-f]{40})?")
+WORKFLOW_CHOOSER_RE = re.compile(
+    r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('\[[^\]]*\]'\), needs\.runner\.outputs\.label\)"
+    r"(?: \|\| .*?vars\.CI_FREE_POOL.*?)?\) && needs\.runner\.outputs\.label \|\| 'ubuntu-latest' \}\}"
+)
+
+
+def fork_guarded(text: str) -> bool:
+    """True when vars.CI_FREE_POOL is absent or gated by the same-repo PR head guard."""
+    return "CI_FREE_POOL" not in text or "head.repo.full_name==github.repository" in "".join(text.split())
+
+
+def trusted_overflow_job(doc: dict, job: dict) -> bool:
+    """True when runner calls ci-overflow.yml and job depends on runner without running deploy-pages."""
+    rjob = doc.get("jobs", {}).get("runner")
+    if not isinstance(rjob, dict) or not OVERFLOW_RE.fullmatch(str(rjob.get("uses", "")).strip()):
+        return False
+    needs = job.get("needs")
+    needed = needs == "runner" or (isinstance(needs, list) and "runner" in needs)
+    return needed and "deploy-pages" not in str(job.get("steps", ""))
+
+
+def chooser_ok(text: str, trusted_overflow: bool) -> bool:
+    """True when runs-on matches either the standard inputs.runner chooser or a trusted ci-overflow chooser."""
+    if CHOOSER_RE.fullmatch(text):
+        return fork_guarded(text)
+    return trusted_overflow and bool(WORKFLOW_CHOOSER_RE.fullmatch(text)) and fork_guarded(text)

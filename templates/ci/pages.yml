@@ -24,8 +24,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  runner:
+    if: vars.CI_OVERFLOW_RUNNER != '' || (vars.CI_FREE_POOL != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
+    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    permissions:
+      actions: read
+    with:
+      workflows: pages.yml
+
   build:
-    runs-on: ubuntu-latest
+    needs: runner
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.runner.outputs.label != '' && (contains(fromJSON('["blacksmith-2vcpu-ubuntu-2404", "blacksmith-2vcpu-ubuntu-2404-arm"]'), needs.runner.outputs.label) || ((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_FREE_POOL != '' && needs.runner.outputs.label == vars.CI_FREE_POOL)) && needs.runner.outputs.label || 'ubuntu-latest' }}
     timeout-minutes: 15
     # The collectors read this repo's pull requests, runs, checks and issues; a read refused is not measured.
     permissions:

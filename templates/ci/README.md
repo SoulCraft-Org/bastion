@@ -64,16 +64,14 @@ Optional, to `<repo>/.github/workflows/` unless noted:
 
 ```mermaid
 flowchart LR
-  V[CI_OVERFLOW_RUNNER] -->|unset| G[ubuntu-latest]
-  V -->|a lane label| M[tools/ci_overflow.py]
-  M -->|under stop| L[lane label]
-  M -->|at stop, unread or repo off the lane| G
+  V[CI_OVERFLOW_RUNNER] -->|active under stop| L[Blacksmith x64 or ARM]
+  V -->|at stop or unset| P[Fork-guarded CI_FREE_POOL]
+  P -->|unset| G[ubuntu-latest]
 ```
 
 | Do | How |
 | --- | --- |
-| On | `gh variable set CI_OVERFLOW_RUNNER --body blacksmith-2vcpu-ubuntu-2404` |
-| Off | `gh variable delete CI_OVERFLOW_RUNNER` |
-| Opt in | a `runner` job that calls `ci-overflow.yml` with `actions: read`, and `runner:` its label on the `ci` job ([example](../../.github/workflows/ci-overflow.yml)). `pages.yml` is in already |
-| Meter | `runner` job log, [DECISIONS.md](DECISIONS.md) |
-| New lane | a `lanes` entry, `.github/ci-overflow.json` |
+| Cascade | `gh variable set CI_OVERFLOW_RUNNER --body blacksmith-2vcpu-ubuntu-2404-arm` |
+| Free fallback | Set `CI_FREE_POOL` to a non-hosted free runner label ([FAILOVER](FAILOVER.md)) |
+| Starters | `ci.yml` and `pages.yml` call `ci-overflow.yml` and read `needs.runner.outputs.label` |
+| Decisions | [DECISIONS.md](DECISIONS.md), [FAILOVER.md](FAILOVER.md), `.github/ci-overflow.json` |
