@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/.github/**"
+  - "**/AGENTS.md"
+  - "**/CLAUDE.md"
+---
+
 # Delegation detail
 
 Part of [`rules/delegation.md`](delegation.md), with its authority and precedence.
