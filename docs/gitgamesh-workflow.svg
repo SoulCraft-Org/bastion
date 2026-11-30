@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Gitgamesh Fortification Workflow</title>
+  <desc id="d1">Six desktop clients flow through apply_setup and fortify four GitHub scopes with a zero-dollar hard stop before deploying the 3D Citadel Worker.</desc>
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="100%" stop-color="#131c31"/></linearGradient>
+    <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+    <linearGradient id="lapis1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="url(#bg1)"/>
+  <text x="36" y="42" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Gitgamesh Autonomous Workflow</text>
+  <text x="36" y="64" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="13">6 desktop peers, 4 GitHub scopes, 100% free API defaults, $0 metered hard stop</text>
+  <rect x="36" y="96" width="180" height="156" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="52" y="124" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="14" font-weight="700">6 Desktop Peers</text>
+  <text x="52" y="148" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Antigravity, Claude</text>
+  <text x="52" y="168" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">OpenCode, Zed</text>
+  <text x="52" y="188" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Ollama, Goose</text>
+  <text x="52" y="224" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">tools/install.mjs</text>
+  <path d="M224 174 L260 174" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="260,168 272,174 260,180" fill="#f59e0b"/>
+  <rect x="276" y="96" width="210" height="156" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="292" y="124" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="14" font-weight="700">4 Fortified Scopes</text>
+  <text x="292" y="148" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">User (--user)</text>
+  <text x="292" y="168" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Organization (--org)</text>
+  <text x="292" y="188" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Enterprise (--enterprise)</text>
+  <text x="292" y="208" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Repository (--repo)</text>
+  <text x="292" y="232" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">tools/apply_setup.mjs</text>
+  <path d="M494 174 L530 174" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="530,168 542,174 530,180" fill="#38bdf8"/>
+  <rect x="546" y="96" width="180" height="156" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+  <text x="562" y="124" fill="#34d399" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Spend Guard ($0)</text>
+  <text x="562" y="148" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Free APIs: Auto-On</text>
+  <text x="562" y="168" font-family="system-ui, sans-serif" font-size="12">Flat Pro/Team: Highlight</text>
+  <text x="562" y="188" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="12">Pay-Per-Use: Refused</text>
+  <text x="562" y="224" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">prevent_further_usage</text>
+  <path d="M734 174 L770 174" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="770,168 782,174 770,180" fill="#34d399"/>
+  <rect x="786" y="96" width="138" height="156" rx="12" fill="url(#lapis1)"/>
+  <text x="802" y="128" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Walls of Uruk</text>
+  <text x="802" y="152" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="12">Cloudflare 3D</text>
+  <text x="802" y="172" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="12">WebGL + GLB</text>
+  <text x="802" y="192" fill="#e0f2fe" font-family="system-ui, sans-serif" font-size="12">Quality/Process</text>
+  <text x="802" y="224" fill="#fef3c7" font-family="ui-monospace, monospace" font-size="11">Workers Deploy</text>
+</svg>

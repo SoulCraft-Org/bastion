@@ -1,0 +1,5 @@
+# LTX-2.5 Image-to-Video & ComfyCloud Spec
+# Lane: Lightricks/LTX-2.5 HF Space ($0) or ComfyCloud video_ltx2_5_i2v (after guard check)
+# Settings: width=832, height=832 (multiples of 64), duration_s=5.0, decoder="conv", auto_len=false, do_enhance=false
+
+Waist-up portrait of Mesopotamian builder-king Gitgamesh on a warm painted dawn sky. His carved lapis commit tablet pulses softly with sapphire rune light as golden embers drift lazily across the horizon. His braided dark beard and bronze shoulder plates breathe gently with a calm idle motion, steady eye-level camera, seamless painterly loop.

@@ -9,6 +9,8 @@
   "tools/apply_setup.mjs",
   "tools/collect_org.mjs",
   "tools/install.mjs",
+  "game/src/worker.mjs",
+  "game/public/app.mjs",
   "**/*.test.mjs",
   "pages/client.js",
   "quality/render/client.js",

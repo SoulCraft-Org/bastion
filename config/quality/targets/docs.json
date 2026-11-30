@@ -76,6 +76,22 @@
      "why": "documents GitHub tier ratings and $0 overage stops backed by the setup templates"
     },
     {
+     "doc": "docs/prompts/README.md",
+     "area": [
+      "docs/prompts/",
+      "game/public/assets/"
+     ],
+     "why": "documents FIBO 2.0, LTX-2.5, Comfy Cloud, Meshy, and procedural 3D asset generation"
+    },
+    {
+     "doc": "game/README.md",
+     "area": [
+      "game/",
+      "tests/game.test.mjs"
+     ],
+     "why": "documents the Cloudflare Worker 3D Citadel of Uruk explorer and Worker API"
+    },
+    {
      "doc": "plugin/README.md",
      "area": [
       "plugin/",

@@ -1,0 +1,79 @@
+{
+  "icon": {
+    "short_description": "Waist-up portrait of an original Mesopotamian builder-king, modest full bronze armor and lapis lazuli tunic covering chest and stomach, braided dark beard and gold circlet, holding a glowing carved lapis stone tablet toward viewer.",
+    "background_setting": "soft painted background of warm dawn light, golden amber and pale sky with gentle haze, no props, no text",
+    "style_medium": "digital illustration, game character portrait",
+    "artistic_style": "World of Warcraft art style: stylized fantasy MMO, bold exaggerated proportions, chunky readable shapes, hand-painted textures, vivid saturated colour",
+    "context": "app mascot icon portrait",
+    "lighting": {
+      "conditions": "warm soft dawn light",
+      "direction": "front-left, slightly above",
+      "shadows": "soft, gentle"
+    },
+    "aesthetics": {
+      "composition": "waist-up portrait, character centred and facing the viewer, head and hands fully inside the frame with margin on all sides",
+      "mood_atmosphere": "wise, resolute, welcoming",
+      "color_palette": [[188, 138, 62], [42, 92, 168], [232, 194, 90]]
+    },
+    "photographic_characteristics": {
+      "depth_of_field": "shallow, soft painted background",
+      "focus": "character sharp",
+      "camera_angle": "eye level",
+      "lens_focal_length": "85mm"
+    }
+  },
+  "hero": {
+    "short_description": "Full-length original Mesopotamian builder-king standing proudly in A-pose, head to boots in frame, full burnished bronze cuirass, pauldrons, and deep lapis lazuli tunic covering chest and waist, holding a carved lapis commit tablet and bronze gate key.",
+    "background_setting": "plain seamless light grey studio backdrop, no floor detail, no props, no text",
+    "style_medium": "digital illustration, 3D game character concept",
+    "artistic_style": "World of Warcraft art style: stylized fantasy MMO, bold exaggerated proportions, chunky readable shapes, hand-painted textures, vivid saturated colour",
+    "context": "character reference for image-to-3D",
+    "lighting": {
+      "conditions": "soft even studio light",
+      "direction": "front, slightly above",
+      "shadows": "faint, soft"
+    },
+    "aesthetics": {
+      "composition": "centered, full-length, nothing cropped, margin on all sides",
+      "mood_atmosphere": "calm, noble, protective",
+      "color_palette": [[188, 138, 62], [42, 92, 168], [232, 194, 90]]
+    },
+    "photographic_characteristics": {
+      "depth_of_field": "deep, all in focus",
+      "focus": "entire figure sharp",
+      "camera_angle": "eye level",
+      "lens_focal_length": "85mm"
+    },
+    "objects": [
+      {
+        "description": "Mesopotamian builder-king Gitgamesh facing forward in A-pose",
+        "bounding_box": [0.18, 0.03, 0.64, 0.94],
+        "shape_and_color": "broad-shouldered king in bronze armor and deep lapis lazuli tunic, braided beard, gold circlet",
+        "pose": "A-pose, balanced stance, hands slightly away from sides"
+      }
+    ]
+  },
+  "banner": {
+    "short_description": "Original Mesopotamian builder-king standing heroically atop stepped bronze-and-stone ziggurat battlements overlooking four concentric sunlit fortified walls of Uruk, holding a glowing lapis commit tablet.",
+    "background_setting": "golden hour Mesopotamian citadel skyline with four concentric bronze and lapis lazuli walls, watchtowers, and warm torchlight, no text",
+    "style_medium": "digital illustration, fantasy game key art banner",
+    "artistic_style": "World of Warcraft art style: stylized fantasy MMO, heroic proportions, chunky readable shapes, hand-painted textures, vivid saturated colour",
+    "context": "wide banner for developer platform",
+    "lighting": {
+      "conditions": "warm golden hour sun with sapphire rune accents",
+      "direction": "side-back rim light",
+      "shadows": "rich painted shadows"
+    },
+    "aesthetics": {
+      "composition": "wide panoramic 16:9 composition, builder-king anchored right-of-center overlooking concentric city walls",
+      "mood_atmosphere": "epic, protective, architectural",
+      "color_palette": [[188, 138, 62], [42, 92, 168], [232, 194, 90]]
+    },
+    "photographic_characteristics": {
+      "depth_of_field": "deep landscape focus",
+      "focus": "king and foreground battlements sharp",
+      "camera_angle": "slight low heroic angle",
+      "lens_focal_length": "35mm"
+    }
+  }
+}

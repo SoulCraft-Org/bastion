@@ -52,6 +52,7 @@ echo "== quality";      node quality/selftest.mjs
                         suite Quality quality.lcov 'quality/**/*.test.mjs' 'config/**/*.test.mjs'
 echo "== cloud setup";  node --test tests/cloud-setup.test.mjs
 echo "== install";      node --test tests/install.test.mjs
+echo "== game";         node --test tests/game.test.mjs
 echo "== setup list";   node --test tools/apply_setup*.test.mjs tools/merge_pr*.test.mjs tools/doc_reread.test.mjs
 echo "== private terms"; node --test tests/private-terms.test.mjs
 echo "== verify";       node --test tests/verify.test.mjs

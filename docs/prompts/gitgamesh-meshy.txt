@@ -1,0 +1,5 @@
+# Meshy Text-to-3D / Image-to-3D Spec (requires explicit owner credit spend confirmation)
+# Estimate: 15 credits preview/refine (text-to-3D) or 30 credits (image-to-3D from FIBO hero PNG)
+# Settings: ai_model="latest", topology="triangle", target_polycount=25000, pose_mode="a-pose", enable_pbr=true
+
+Stylized fantasy MMO Mesopotamian builder-king in balanced A-pose with slight clearance between arms and hips. Full burnished bronze cuirass, tiered shoulder pauldrons, deep lapis lazuli layered tunic covering chest and waist, gold circlet with sapphire emblem, heavy carved leather belt holding a bronze gate key, braided beard, hand-painted chunky PBR bronze and lapis textures, game-ready under 25,000 triangles.

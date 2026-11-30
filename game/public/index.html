@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gitgamesh: Walls of Uruk (3D GitHub Fortification)</title>
+  <link rel="icon" type="image/webp" href="/assets/gitgamesh-icon.webp" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/gitgamesh-icon.webp" alt="Gitgamesh portrait icon" width="44" height="44" />
+      <div>
+        <h1>Gitgamesh: Walls of Uruk</h1>
+        <p class="subtitle">Autonomous 4-scope GitHub fortification, 100% free APIs on, $0 metered hard stop</p>
+      </div>
+    </div>
+    <div class="hud">
+      <span class="pill" id="wall-score">0 / 4 Walls</span>
+      <span class="pill shield" id="spend-shield">$0 Overage Lock</span>
+      <button type="button" class="btn secondary" id="motion-toggle" aria-pressed="false">Pause motion</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel viewport-panel" aria-label="3D Citadel Stage">
+      <div class="stage-wrap">
+        <canvas id="walls-canvas" width="640" height="420" aria-hidden="true"></canvas>
+        <canvas id="glb-canvas" width="640" height="420" aria-label="Interactive 3D Gitgamesh citadel statue; drag to orbit"></canvas>
+      </div>
+      <div class="stage-meta">
+        <span id="glb-status">Loading gitgamesh.glb...</span>
+        <span class="hint">Drag 3D statue to orbit · Toggle wall gates right to raise Uruk's battlements</span>
+      </div>
+    </section>
+
+    <section class="panel controls-panel" aria-label="Fortification Quests and Blueprint">
+      <div class="tabs" role="tablist" aria-label="Fortress Views">
+        <button type="button" role="tab" class="tab active" data-tab="walls" aria-selected="true">4 Citadel Walls</button>
+        <button type="button" role="tab" class="tab" data-tab="plans" aria-selected="false">Plans &amp; $0 Shield</button>
+        <button type="button" role="tab" class="tab" data-tab="blueprint" aria-selected="false">Desktop CLI Blueprint</button>
+      </div>
+
+      <div id="tab-walls" class="tab-body active"></div>
+      <div id="tab-plans" class="tab-body"></div>
+      <div id="tab-blueprint" class="tab-body">
+        <div class="field-row">
+          <label for="scope-select">Scope</label>
+          <select id="scope-select">
+            <option value="org">Organization (--org)</option>
+            <option value="repo">Repository (--repo)</option>
+            <option value="user">User Account (--user)</option>
+            <option value="enterprise">Enterprise (--enterprise)</option>
+          </select>
+          <label for="target-input">Target</label>
+          <input id="target-input" type="text" value="SoulCraft-Org" aria-label="GitHub owner or slug" />
+        </div>
+        <div id="client-bar" class="client-bar" aria-label="Desktop AI Clients"></div>
+        <button type="button" class="btn primary" id="generate-btn">Generate Safe CLI Blueprint</button>
+        <pre id="blueprint-out" class="codebox" aria-live="polite"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
