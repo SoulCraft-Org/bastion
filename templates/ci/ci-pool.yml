@@ -27,7 +27,7 @@ jobs:
       json: ${{ steps.read.outputs.usage }}
     steps:
       - id: read
-        uses: SoulCraft-Org/git-crafter/actions/ci-pool@<full sha> # the first release with actions/ci-pool
+        uses: SoulCraft-Org/gitgamesh/actions/ci-pool@<full sha> # the first release with actions/ci-pool
         with:
           mode: usage
           blacksmith-token: ${{ secrets.BLACKSMITH_ORG_TOKEN }}
@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 14
     permissions: {}
     steps:
-      - uses: SoulCraft-Org/git-crafter/actions/ci-pool@<full sha> # the first release with actions/ci-pool
+      - uses: SoulCraft-Org/gitgamesh/actions/ci-pool@<full sha> # the first release with actions/ci-pool
         with:
           client-id: ${{ vars.CI_POOL_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_POOL_APP_KEY }}

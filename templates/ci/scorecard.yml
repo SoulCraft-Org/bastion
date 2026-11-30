@@ -11,7 +11,7 @@ name: scorecard
 # A known gap (#202): Scorecard is a Docker action, so its commit pin still pulls
 # ghcr.io/ossf/scorecard-action:v2.5.0 by tag. Scorecard's server refuses to
 # publish from a step pinned to a digest, so the tag stays.
-# Each action is pinned to a commit at least two weeks old. From on: down it is Git Crafter's own
+# Each action is pinned to a commit at least two weeks old. From on: down it is Gitgamesh's own
 # .github/workflows/scorecard.yml, which passes the CI standard: top-level read only, no SARIF upload.
 on:
   schedule:

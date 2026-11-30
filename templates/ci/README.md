@@ -7,7 +7,7 @@
 | Where this page and `rules/compute-detail.md` disagree | the rule wins |
 | Each dated decision, with how to reverse it | [DECISIONS.md](DECISIONS.md) |
 
-## Adopt Git Crafter
+## Adopt Gitgamesh
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
 | [templates/process/config.json](../process/config.json) | `<repo>/quality/process/config.json` | set `repos`, `repo_url` and `heading` |
 | [ci.yml](ci.yml) | `<repo>/.github/workflows/ci.yml` | set `paths`, `short` and `standard` |
 | [pages.yml](pages.yml) | `<repo>/.github/workflows/pages.yml` | add the repo's doc globs to its `pull_request` paths |
-| [dependabot.yml](dependabot.yml) | `<repo>/.github/dependabot.yml` | or add its `github-actions` entry to the repo's own. It bumps both Git Crafter pins together |
+| [dependabot.yml](dependabot.yml) | `<repo>/.github/dependabot.yml` | or add its `github-actions` entry to the repo's own. It bumps both Gitgamesh pins together |
 
 Optional, to `<repo>/.github/workflows/` unless noted:
 

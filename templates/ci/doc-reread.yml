@@ -13,7 +13,7 @@ name: doc-reread
 # short-lived Anthropic token. The script refuses to run when ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN is set, because the
 # SDKs rank a key above federation. Anthropic models only (Haiku 5.5). Money: the plan's API credit, under a workspace
 # limit set in the Console below it. A refused call stops the run at that page, with no retry, so it never bills past
-# the limit (rules/compute.md, Money). The script checks out from Git Crafter at the pinned SHA below.
+# the limit (rules/compute.md, Money). The script checks out from Gitgamesh at the pinned SHA below.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -48,9 +48,9 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: SoulCraft-Org/git-crafter
-          ref: <full sha of a Git Crafter release>
-          path: .git-crafter
+          repository: SoulCraft-Org/gitgamesh
+          ref: <full sha of a Gitgamesh release>
+          path: .gitgamesh
           persist-credentials: false
 
       - name: Fetch GitHub OIDC token
@@ -63,7 +63,7 @@ jobs:
       - name: Re-read the cited docs
         run: |
           set -uo pipefail
-          node .git-crafter/tools/doc_reread.mjs --root . --max-pages 20 | tee "$RUNNER_TEMP/reread.md" >> "$GITHUB_STEP_SUMMARY"
+          node .gitgamesh/tools/doc_reread.mjs --root . --max-pages 20 | tee "$RUNNER_TEMP/reread.md" >> "$GITHUB_STEP_SUMMARY"
           st="${PIPESTATUS[0]}"
           echo "status=$st" >> "$GITHUB_OUTPUT"
           case "$st" in 0|1) exit 0 ;; *) exit "$st" ;; esac
