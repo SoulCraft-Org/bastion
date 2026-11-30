@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """json_facts.py: print facts from a JSON file that can hold a key, never a key value.
 
-Canonical source: Git Crafter tools/json_facts.py. The installed copy lives at
-~/.claude/code-os/json_facts.py. If the two disagree, Git Crafter wins.
+Canonical source: Gitgamesh tools/json_facts.py. The installed copy lives at
+~/.claude/code-os/json_facts.py. If the two disagree, Gitgamesh wins.
 
   python3 -I ~/.claude/code-os/json_facts.py claude cachedGrowthBookFeatures.tengu_wise_newt
 

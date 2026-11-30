@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """claude_deny_model.py: a model of how Claude Code matches a deny rule.
 
-Canonical source: Git Crafter tools/claude_deny_model.py. claude_deny.py runs
+Canonical source: Gitgamesh tools/claude_deny_model.py. claude_deny.py runs
 the examples in claude_deny.json through it. It is a model of the docs, not
 Claude Code itself: it shows the data says what it means, and a case where
 Claude Code differs is a bug here (code.claude.com/docs/en/permissions, read

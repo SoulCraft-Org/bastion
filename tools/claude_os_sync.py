@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""claude_os_sync.py: publish Git Crafter files into repos, and detect drift.
+"""claude_os_sync.py: publish Gitgamesh files into repos, and detect drift.
 
-Tier 2 of the Git Crafter architecture. Some gates have to run in a pre-commit
+Tier 2 of the Gitgamesh architecture. Some gates have to run in a pre-commit
 hook and in CI, and neither can reach ~/.claude or a plugin. They need a real
 committed file inside the repo. That means copies, and copies go stale. This
 script is the answer to that: it makes the copies, and it tells you when they
@@ -11,7 +11,7 @@ Read-only by default. Nothing is written unless you run apply with --yes, and
 then only to paths named in manifest.json, inside the target checkout.
 
 Where things resolve:
-  sources      always the Git Crafter root, the folder above this script's
+  sources      always the Gitgamesh root, the folder above this script's
                tools/ directory, with symlinks resolved. Where --manifest
                lives does not matter.
   target       the repo's path in the manifest, which is its main checkout,
@@ -43,7 +43,7 @@ someone else's branch. The printed branch is how you spot that.
 Source check: apply copies only reviewed, merged content, since user-claude
 installs the deny rules, the hookify rules and the rules every session reads, and the orchestrator
 runs apply after each merge (rules/delegation.md). Before writing, apply runs `git fetch origin main` in the
-Git Crafter root and refuses unless that root is on main, has no tracked change
+Gitgamesh root and refuses unless that root is on main, has no tracked change
 and no untracked file, and its HEAD equals origin/main. The manifest must be
 a tracked file inside the root, and so must each source it copies, so
 --manifest cannot point apply at a list nobody reviewed. An --overlay DIR
@@ -94,7 +94,7 @@ Options:
   --force-target         let apply write into a checkout with uncommitted
                          changes to tracked files.
   --manifest FILE        read a different manifest. Sources still come from
-                         the Git Crafter root.
+                         the Gitgamesh root.
   --overlay DIR          add DIR's files, laid out like the target, after
                          the manifest's, for the one named REPO.
 
@@ -171,7 +171,7 @@ def refusal(status, detail, force, adopt):
     if status == UNSAFE:
         # No flag overrides this one: --force and --adopt never write
         # through a link, or outside the repo.
-        return ("%s; apply never follows a link or leaves the Git Crafter root "
+        return ("%s; apply never follows a link or leaves the Gitgamesh root "
                 "or the repo" % detail)
     if status == CANONICAL_MISSING:
         return "canonical file missing: %s" % detail
@@ -328,8 +328,8 @@ def write_files(canonical_root, manifest, spec, root, planned):
             "sha256": digest,
             "synced_at": stamp,
         }
-    record["generated_by"] = "Git Crafter claude_os_sync.py"
-    record["note"] = ("These files are copies. Edit them in Git Crafter, not "
+    record["generated_by"] = "Gitgamesh claude_os_sync.py"
+    record["note"] = ("These files are copies. Edit them in Gitgamesh, not "
                       "here, then re-run sync.")
     with open(record_path(manifest, spec), "w", encoding="utf-8") as fh:
         json.dump(record, fh, indent=2, sort_keys=True)
@@ -380,7 +380,7 @@ def self_test():
     if not os.path.isdir(TESTS):
         sys.stdout.flush()
         print("self-test: %s is missing; the scenarios live in "
-              "tools/tests/test_claude_os_sync.py in a Git Crafter checkout"
+              "tools/tests/test_claude_os_sync.py in a Gitgamesh checkout"
               % TESTS, file=sys.stderr)
         return 2
     if TESTS not in sys.path:
@@ -395,7 +395,7 @@ def self_test():
 
 def build_parser():
     """The command line: a command, its arguments, and the options."""
-    p = argparse.ArgumentParser(description="Git Crafter sync and drift check",
+    p = argparse.ArgumentParser(description="Gitgamesh sync and drift check",
                                 allow_abbrev=False)
     p.add_argument("command", nargs="?", default="status",
                    choices=["status", "diff", "plan", "apply"])
@@ -440,7 +440,7 @@ def usage_error(args):
 def run_command(args, manifest, gate):
     """Run the parsed command against the loaded manifest."""
     names = args.args
-    # Sources always resolve from the Git Crafter root this script lives in,
+    # Sources always resolve from the Gitgamesh root this script lives in,
     # never from the folder that holds --manifest.
     canonical_root = ROOT
     if args.command != "status":

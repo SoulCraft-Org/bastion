@@ -191,7 +191,7 @@ test("--only: --apply sets just the rows named; the others stay would change", (
   assert.deepEqual([got.byId["repo.wiki"], got.byId["repo.auto_merge"]], ["changed", "would change"]);
 });
 
-test("Git Crafter's values file fills every values row and turns on only optional rows", () => {
+test("Gitgamesh's values file fills every values row and turns on only optional rows", () => {
   const own = JSON.parse(readFileSync(new URL("../config/setup-values.json", import.meta.url), "utf8"));
   for (const r of LIST.rows.filter((x) => x.id.startsWith("values."))) assert.ok(own[r.id.slice("values.".length)], r.id);
   assert.ok(own.optional_on.every((id) => ROW[id]?.optional));

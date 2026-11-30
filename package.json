@@ -1,5 +1,5 @@
 {
-  "name": "code-os",
+  "name": "gitgamesh",
   "private": true,
   "description": "Packages the Quality, Speed and Consumption page's engine and collectors import. CI and actions/pages install them with npm ci.",
   "engines": {

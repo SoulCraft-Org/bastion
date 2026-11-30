@@ -155,7 +155,7 @@ def self_test_targets(work, check):
     """--repo-path, and the dirty-target refusal, against real git checkouts.
 
     The manifest sits alone in its own folder, and its one source is this
-    script. So a correct write also proves sources resolve from the Git Crafter
+    script. So a correct write also proves sources resolve from the Gitgamesh
     root and not from wherever the manifest lives.
     """
     if shutil.which(lib.GIT) is None:
@@ -210,7 +210,7 @@ def self_test_targets(work, check):
                "--repo-path leaves the manifest's checkout alone") and ok
     ok = check(in_wt(dest) and lib.sha256(os.path.join(worktree, dest))
                == lib.sha256(self_path),
-               "sources resolve from the Git Crafter root, not the manifest's "
+               "sources resolve from the Gitgamesh root, not the manifest's "
                "folder") and ok
     ok = check("my-branch" in out, "apply names the branch it writes into") and ok
     ok = check(rc == 0, "untracked files do not make a target dirty") and ok
@@ -510,8 +510,8 @@ def self_test_merged(work, check):
     never = lambda *_args: "reached git"  # noqa: E731
 
     why = lib.merged_only(outside, manifest, "r", None, never) or ""
-    ok = check("outside the Git Crafter checkout" in why,
-               "a manifest outside the Git Crafter root is refused") and ok
+    ok = check("outside the Gitgamesh checkout" in why,
+               "a manifest outside the Gitgamesh root is refused") and ok
     for aimed in ("~/.claude", "~/.claude/code-os", "~/./.claude/"):
         why = lib.merged_only(lib.DEFAULT_MANIFEST, manifest, "r", aimed, never) or ""
         ok = check("never aims apply" in why,

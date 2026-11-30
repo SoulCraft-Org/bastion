@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""hookify_check.py: examples for Git Crafter's hookify rules, .claude/hookify.*.local.md.
+"""hookify_check.py: examples for Gitgamesh's hookify rules, .claude/hookify.*.local.md.
 
 The hookify plugin loads them from .claude/ under a session's working folder:
-Git Crafter sessions, and home-folder sessions once apply installs them in
+Gitgamesh sessions, and home-folder sessions once apply installs them in
 ~/.claude/. --self-test compiles each pattern as hookify does (re.IGNORECASE),
 runs the examples below, times each on long decoys, and checks no-banned-dash
 against voice_lint.py. Examples are text, never run. Exit 0 = ok, 1 = an
@@ -48,12 +48,12 @@ DECOY_SECONDS = 1.0
 
 
 def rule_files():
-    """The hookify rule files in the Git Crafter root's .claude/."""
+    """The hookify rule files in the Gitgamesh root's .claude/."""
     return sorted(glob.glob(os.path.join(ROOT, ".claude", "hookify.*.local.md")))
 
 
 def parse(path):
-    """The name, event and conditions of one rule file: the two shapes Git Crafter uses."""
+    """The name, event and conditions of one rule file: the two shapes Gitgamesh uses."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
