@@ -711,8 +711,8 @@ describe("the template's pr_body_ignore", () => {
   });
 });
 
-// Git Crafter's Claude security review (#191): keyless through workload identity, pinned, same-repo only.
-describe("Git Crafter's optional claude-review.yml template", () => {
+// Gitgamesh's Claude security review (#191): keyless through workload identity, pinned, same-repo only.
+describe("Gitgamesh's optional claude-review.yml template", () => {
   it("is keyless: federation ids only on the review step, no API key, token fetched after the install", async () => {
     const { default: YAML } = await import("yaml");
     const dir = path.join(HERE, "..", "..", "..", "templates", "ci");

@@ -10,7 +10,7 @@
     "goal": 0,
     "near": 2,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: every path a doc names exists. Source: Microsoft Engineering Fundamentals Playbook: Documentation (an inaccurate doc names the wrong folders and settings)",
+    "goal_source": "Gitgamesh default goal: every path a doc names exists. Source: Microsoft Engineering Fundamentals Playbook: Documentation (an inaccurate doc names the wrong folders and settings)",
     "source": "state: quality/collectors/docs/docs.mjs: each word of inline code and code blocks in the doc set that starts with a top-level repo entry and exists neither from the repo root nor from the doc's folder; git-ignored paths and records (docs with an empty area in params.areas) skipped. A heuristic",
     "needs": "none",
     "chart": "table",
@@ -173,7 +173,7 @@
     "goal": 0,
     "near": 1,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: every npm script a doc names runs. Source: Microsoft Engineering Fundamentals Playbook: Documentation (inaccurate docs)",
+    "goal_source": "Gitgamesh default goal: every npm script a doc names runs. Source: Microsoft Engineering Fundamentals Playbook: Documentation (inaccurate docs)",
     "source": "state: quality/collectors/docs/docs.mjs: npm run, npm test and npm start in inline code and code blocks of the doc set, against the scripts of the root package.json and its workspaces; with -w, against that workspace alone. Records (docs with an empty area in params.areas) are skipped",
     "needs": "none",
     "chart": "table"
@@ -189,7 +189,7 @@
     "goal": 0,
     "near": 1,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: every relative link and anchor resolves. Source: GitHub Docs: About the repository README file (relative links)",
+    "goal_source": "Gitgamesh default goal: every relative link and anchor resolves. Source: GitHub Docs: About the repository README file (relative links)",
     "source": "state: quality/collectors/docs/docs.mjs: relative markdown links and #anchors in the doc set, resolved against the repo and GitHub heading slugs",
     "needs": "none",
     "chart": "table"
@@ -205,7 +205,7 @@
     "goal": 0,
     "near": 3,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: no content-lint warning in the docs the lint covers. Source: Microsoft Style Guide: Top 10 tips for Microsoft style and voice (prune every excess word)",
+    "goal_source": "Gitgamesh default goal: no content-lint warning in the docs the lint covers. Source: Microsoft Style Guide: Top 10 tips for Microsoft style and voice (prune every excess word)",
     "source": "state: params.lint over the doc set: the summary line 'N file(s) checked, X FAIL, Y WARN'. Docs outside the lint's scope are skipped by the lint. A repo with no params.lint names no lint, and this metric is not measured",
     "needs": "none",
     "chart": "number"
@@ -221,7 +221,7 @@
     "goal": 0,
     "near": 2,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: headings run in order with no repeat, and every image has alt text within the limit. Sources: GitHub Docs: Style guide (no header level is skipped, and each header at a level is unique); Microsoft Style Guide: Alternative text (limit the length to 150 characters)",
+    "goal_source": "Gitgamesh default goal: headings run in order with no repeat, and every image has alt text within the limit. Sources: GitHub Docs: Style guide (no header level is skipped, and each header at a level is unique); Microsoft Style Guide: Alternative text (limit the length to 150 characters)",
     "source": "state: quality/collectors/docs/docs.mjs: in each doc of the doc set, outside code, a heading more than one level below the one before it, an H1 after the first, a heading whose text repeats at its level anywhere in the doc, and an image with no alt text or alt text over params.alt_max_chars",
     "needs": "none",
     "chart": "table"
@@ -237,7 +237,7 @@
     "goal": 0,
     "near": 3,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: no doc says its own text is unfinished. Source: Microsoft Engineering Fundamentals Playbook: Documentation (incomplete docs)",
+    "goal_source": "Gitgamesh default goal: no doc says its own text is unfinished. Source: Microsoft Engineering Fundamentals Playbook: Documentation (incomplete docs)",
     "source": "state: quality/collectors/docs/docs.mjs: each of params.markers outside code and comments in the doc set, counted per doc",
     "needs": "none",
     "chart": "bar"
@@ -253,7 +253,7 @@
     "goal": 0,
     "near": 1,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: a dated claim is at least as new as what it describes. Source: Microsoft Engineering Fundamentals Playbook: Documentation (obsolete docs)",
+    "goal_source": "Gitgamesh default goal: a dated claim is at least as new as what it describes. Source: Microsoft Engineering Fundamentals Playbook: Documentation (obsolete docs)",
     "source": "state: quality/collectors/docs/docs.mjs: each params.as_of phrase and its date outside code in the doc set, against the last commit to the doc's area in params.areas; detail is days older",
     "needs": "none",
     "chart": "bar"
@@ -269,7 +269,7 @@
     "goal": 7,
     "near": 14,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal, 2026-11-04: no doc trails the files it covers by more than a week; a point-in-time value, the one doc to fix, never a mean over docs. Source: Microsoft Engineering Fundamentals Playbook: Documentation (docs not updated along with the code)",
+    "goal_source": "Gitgamesh default goal, 2026-11-04: no doc trails the files it covers by more than a week; a point-in-time value, the one doc to fix, never a mean over docs. Source: Microsoft Engineering Fundamentals Playbook: Documentation (docs not updated along with the code)",
     "source": "state: git log -1 --format=%ct for each doc, and for its area in params.areas the newest commit that changes more than comments (a commit whose every changed file differs only in comments, in a file type whose comment syntax is known, is passed over); the largest gap of any doc now, which the detail names",
     "needs": "none",
     "chart": "bar"
@@ -285,7 +285,7 @@
     "goal": 0,
     "near": 0,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal, 2026-11-04: none, since the doc lag and dated-claim checks skip an unmapped doc or a dead area path without a word; above the goal, the pages action fails a pull request. Source: Microsoft Engineering Fundamentals Playbook: Documentation (docs not updated along with the code)",
+    "goal_source": "Gitgamesh default goal, 2026-11-04: none, since the doc lag and dated-claim checks skip an unmapped doc or a dead area path without a word; above the goal, the pages action fails a pull request. Source: Microsoft Engineering Fundamentals Playbook: Documentation (docs not updated along with the code)",
     "source": "state: each doc in params.doc_set against params.areas, the first entry whose doc glob matches, and each area path it names through git ls-files. A path that matches no tracked file is dead, and so is an area whose paths together match only the doc; an area of [] is a record, mapped on purpose; the detail names each doc and path",
     "needs": "none",
     "chart": "table",
@@ -302,7 +302,7 @@
     "goal": 100,
     "near": 80,
     "direction": "higher",
-    "goal_source": "Git Crafter default goal: every top-level folder is explained. Source: Microsoft Engineering Fundamentals Playbook: Documentation (non-existent docs)",
+    "goal_source": "Gitgamesh default goal: every top-level folder is explained. Source: Microsoft Engineering Fundamentals Playbook: Documentation (non-existent docs)",
     "source": "state: quality/collectors/docs/docs.mjs: top-level folders, less dot folders and git-ignored ones, with a README or a row under params.folder_map.heading in params.folder_map.doc",
     "needs": "none",
     "chart": "table"
@@ -318,7 +318,7 @@
     "goal": 100,
     "near": 75,
     "direction": "higher",
-    "goal_source": "Git Crafter default goal: every runbook is dated by its last check. Source: Microsoft Engineering Fundamentals Playbook: Documentation (obsolete docs)",
+    "goal_source": "Gitgamesh default goal: every runbook is dated by its last check. Source: Microsoft Engineering Fundamentals Playbook: Documentation (obsolete docs)",
     "source": "state: quality/collectors/docs/docs.mjs: \"last verified <date>\" (params.verified) outside code in each of params.runbooks, less params.doc_set_left_out; detail is the newest date",
     "needs": "none",
     "chart": "table"
@@ -334,7 +334,7 @@
     "goal": 100,
     "near": 80,
     "direction": "higher",
-    "goal_source": "Git Crafter default goal: every community health file is there. Sources: GitHub Docs: About community profiles for public repositories (README, code of conduct, license, contributing); GitHub Docs: Adding support resources to your project; GitHub Docs: Creating a default community health file (pull request template). The issue template and the security policy are measured as issues.intake_ready and security.policy_on",
+    "goal_source": "Gitgamesh default goal: every community health file is there. Sources: GitHub Docs: About community profiles for public repositories (README, code of conduct, license, contributing); GitHub Docs: Adding support resources to your project; GitHub Docs: Creating a default community health file (pull request template). The issue template and the security policy are measured as issues.intake_ready and security.policy_on",
     "source": "state: quality/collectors/docs/docs.mjs: each entry of params.community_files (README, license, contributing guide, code of conduct, support file, pull request template) with a file at any of its globs",
     "needs": "none",
     "chart": "table"
@@ -350,7 +350,7 @@
     "goal": 0,
     "near": 10,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: 2 minutes or less to read each doc, at 238 words a minute, the mean silent reading rate for English non-fiction. Sources: Brysbaert, 2019: How many words do we read per minute? (Journal of Memory and Language 109); Microsoft Style Guide: Top 10 tips for Microsoft style and voice (shorter is always better)",
+    "goal_source": "Gitgamesh default goal: 2 minutes or less to read each doc, at 238 words a minute, the mean silent reading rate for English non-fiction. Sources: Brysbaert, 2019: How many words do we read per minute? (Journal of Memory and Language 109); Microsoft Style Guide: Top 10 tips for Microsoft style and voice (shorter is always better)",
     "source": "state: quality/collectors/docs/docs.mjs: docs of params.doc_set with more words than params.minutes_goal times params.words_per_minute, counted by top-level folder",
     "needs": "none",
     "chart": "bar"
@@ -366,7 +366,7 @@
     "goal": 80,
     "near": 50,
     "direction": "higher",
-    "goal_source": "Git Crafter default goal: most reader docs give the reader something to open, pan or zoom before more prose. Sources: GitHub Docs: Creating diagrams (Mermaid renders in Markdown); GitHub Docs: Organizing information with collapsed sections (a section the reader chooses to expand). The pan and zoom controls on a rendered diagram are as seen on github.com, 2026-11-10, not stated on that page. Docs written for an agent are left out: Claude Docs: Skill authoring best practices (concise is key)",
+    "goal_source": "Gitgamesh default goal: most reader docs give the reader something to open, pan or zoom before more prose. Sources: GitHub Docs: Creating diagrams (Mermaid renders in Markdown); GitHub Docs: Organizing information with collapsed sections (a section the reader chooses to expand). The pan and zoom controls on a rendered diagram are as seen on github.com, 2026-11-10, not stated on that page. Docs written for an agent are left out: Claude Docs: Skill authoring best practices (concise is key)",
     "source": "state: quality/collectors/docs/docs.mjs: docs of the doc set outside params.agent_docs with a mermaid diagram, a mermaid chart (params.mermaid_charts) or a <details> block, outside code; detail counts each element type",
     "needs": "none",
     "chart": "bar",
@@ -384,7 +384,7 @@
     "goal": 0,
     "near": 5,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: no doc under 20% visual lines. Sources: Microsoft Style Guide: Scannable content (dense text set out as lists and tables); Microsoft Style Guide: Tables (a table is not for a plain list, so a one-column table counts as prose)",
+    "goal_source": "Gitgamesh default goal: no doc under 20% visual lines. Sources: Microsoft Style Guide: Scannable content (dense text set out as lists and tables); Microsoft Style Guide: Tables (a table is not for a plain list, so a one-column table counts as prose)",
     "source": "state: quality/collectors/docs/docs.mjs: docs of the doc set whose table (two or more columns; a one-column table is a list), code, diagram and image lines are under params.text_only_below percent of their non-blank lines, counted by top-level folder",
     "needs": "none",
     "chart": "bar"
@@ -400,7 +400,7 @@
     "goal": 0,
     "near": 20000,
     "direction": "lower",
-    "goal_source": "Git Crafter default goal: no doc runs past what a reader finishes in 2 minutes at 238 words a minute, so Claude loads no tokens past it; the near band is a Git Crafter default. Sources: Brysbaert, 2019: How many words do we read per minute? (Journal of Memory and Language 109); Claude Code Docs: How Claude remembers your project (longer files consume more context); Claude Docs: Skill authoring best practices (concise is key)",
+    "goal_source": "Gitgamesh default goal: no doc runs past what a reader finishes in 2 minutes at 238 words a minute, so Claude loads no tokens past it; the near band is a Gitgamesh default. Sources: Brysbaert, 2019: How many words do we read per minute? (Journal of Memory and Language 109); Claude Code Docs: How Claude remembers your project (longer files consume more context); Claude Docs: Skill authoring best practices (concise is key)",
     "source": "state: quality/collectors/docs/docs.mjs: bytes / 4 of each doc of params.doc_set (the estimate the Instructions tab uses), the share of its words past params.minutes_goal times params.words_per_minute, summed; detail is the heaviest docs",
     "needs": "none",
     "chart": "bar"

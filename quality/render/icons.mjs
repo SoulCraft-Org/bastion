@@ -30,7 +30,7 @@ const SYMBOLS = {
   "desktop-app": '<rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1"/><path d="M5.5 13.75h5M8 11.25v2.5"/>',
   // Blockers: a no-entry sign.
   blockers: '<circle cx="8" cy="8" r="6.25"/><path d="m3.6 12.4 8.8-8.8"/>',
-  // Tokens: a stack of coins, as on Git Crafter's Token use outcome.
+  // Tokens: a stack of coins, as on Gitgamesh's Token use outcome.
   instructions: '<path d="M4 2.75h6.5L13 5.25v8H4z"/><path d="M6.25 7.5h4.5M6.25 10h4.5"/>',
   tokens: '<ellipse cx="8" cy="4.5" rx="5" ry="2"/><path d="M3 4.5v3.5c0 1.1 2.25 2 5 2s5-.9 5-2V4.5M3 8v3.5c0 1.1 2.25 2 5 2s5-.9 5-2V8"/>',
   // Pages: an arrow up from a base, a change going out.

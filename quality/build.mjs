@@ -36,7 +36,7 @@ export function sizeCheck(html, budget = PAGE_BUDGET) {
 
 // Everything the page needs, read from the repo and the template: a usage
 // error throws, missing data is { code: 3 }.
-// `template` is Git Crafter's quality/ folder; the self-test points it at a seed.
+// `template` is Gitgamesh's quality/ folder; the self-test points it at a seed.
 export function readInputs(config, { template = QUALITY } = {}) {
   const tabIds = new Set(config.tabs.map(([id]) => id));
   const { defs, dropped } = configDefs(config, join(template, "targets"));

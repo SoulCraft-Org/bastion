@@ -254,8 +254,8 @@ test('a "warn" gate annotates its miss and passes; a true gate fails', (t) => {
   assert.match(console.error.mock.calls[2].arguments[0], /^::error::quality: c\.todo is 1/);
 });
 
-// Git Crafter's own Code tab: the template's targets with config/quality/targets laid over them.
-test("Git Crafter's Code gate: a seeded TODO marker fails, a seeded unused export warns and passes", (t) => {
+// Gitgamesh's own Code tab: the template's targets with config/quality/targets laid over them.
+test("Gitgamesh's Code gate: a seeded TODO marker fails, a seeded unused export warns and passes", (t) => {
   t.mock.method(console, 'error', () => {});
   const quality = fileURLToPath(new URL('.', import.meta.url));
   const loaded = loadDefs({ templateDir: join(quality, 'targets'), repoDir: join(quality, '../config/quality/targets'), tabs: [['code', 'Code']], skipUnknown: true });

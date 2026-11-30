@@ -51,7 +51,7 @@ describe('pr-gate', () => {
   it('reads the word goal and the ignored text from the template, and a repo goal over it', () => {
     assert.equal(TEMPLATE.words, 150);
     assert.equal(TEMPLATE.ignore.length, 1);
-    assert.equal(rules(ROOT, 'config/quality.json').words, 50, "Git Crafter's own goal");
+    assert.equal(rules(ROOT, 'config/quality.json').words, 50, "Gitgamesh's own goal");
   });
 
   it('holds no word goal in a repo that drops the metric', () => {
@@ -101,7 +101,7 @@ describe('pr-gate', () => {
   });
 
   it('passes a Left table whose rows each name an issue, a repo issue, an issue URL or a card, and other tables', () => {
-    const rows = ['| milestones | #305 |', '| caches | SoulCraft-Org/git-crafter#306 |', '| maps | https://github.com/SoulCraft-Org/git-crafter/issues/307 |', '| card | PVTI_lADOE8y6T84BqPGMzhHt8f0 |', '| | |'];
+    const rows = ['| milestones | #305 |', '| caches | SoulCraft-Org/gitgamesh#306 |', '| maps | https://github.com/SoulCraft-Org/gitgamesh/issues/307 |', '| card | PVTI_lADOE8y6T84BqPGMzhHt8f0 |', '| | |'];
     assert.deepEqual(misses(`${CLEAN}\n\n| Left | Why |\n|---|---|\n${rows.join('\n')}`, 'someone'), []);
     assert.deepEqual(misses(`${CLEAN}\n\n| Moves | Detail |\n|---|---|\n| nothing linked | here |`, 'someone'), [], 'a table with another header is not read');
     assert.deepEqual(misses(`${CLEAN}\n\n\`\`\`\n| Left | Why |\n|---|---|\n| a | b |\n\`\`\``, 'someone'), [], 'a table inside a fence is not read');

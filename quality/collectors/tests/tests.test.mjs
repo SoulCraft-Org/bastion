@@ -479,10 +479,10 @@ describe("naming the test job in params", () => {
     for (const id of CI_IDS) assert.deepEqual([named[id].value, named[id].detail], [byScript[id].value, byScript[id].detail], id);
   });
 
-  it("Git Crafter's own override names its test job, and its verify workflow runs on main", () => {
+  it("Gitgamesh's own override names its test job, and its verify workflow runs on main", () => {
     const override = JSON.parse(readFileSync(path.join(REPO_ROOT, "config", "quality", "targets", "tests.json"), "utf8"));
     const flows = Object.assign({}, ...override.map((t) => t.params ?? {})).workflows;
-    assert.ok(flows.length, "Git Crafter names a test workflow");
+    assert.ok(flows.length, "Gitgamesh names a test workflow");
     for (const w of flows) {
       const found = testWorkflow(readFileSync(path.join(REPO_ROOT, ".github", "workflows", w.file), "utf8"), w);
       assert.ok(found.jobs.length && found.onMain, `${w.file} names a test job and runs on a push to main`);
