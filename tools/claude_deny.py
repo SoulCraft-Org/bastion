@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """claude_deny.py: the one-way-door deny list for ~/.claude/settings.json.
 
-Canonical source: Git Crafter tools/claude_deny.py, with claude_deny.json and
+Canonical source: Gitgamesh tools/claude_deny.py, with claude_deny.json and
 claude_deny_model.py beside it; the installed copies live in ~/.claude/code-os/.
 
 Claude Code's own permissions.deny rules replace the retired bash guard. A
@@ -19,7 +19,7 @@ loses only its dropped rules, an inert Write(path) rule fails --check and
 An account's own rules go in claude_deny.local.json beside this file (the account
 overlay's code-os/claude_deny.local.json). It has the same shape; every command
 here reads it, so --self-test checks its examples and accounting and --merge
-installs its rules. Git Crafter's CI has no such file and tests only its own list.
+installs its rules. Gitgamesh's CI has no such file and tests only its own list.
 
 Exit 0 = ok, 1 = a check failed or rules are missing, 2 = usage or read error.
 Requires Python 3.9, standard library only.
@@ -37,7 +37,7 @@ import claude_deny_model as model  # noqa: E402  # pyright: ignore[reportMissing
 DATA = os.path.join(HERE, "claude_deny.json")
 # One account's own rules, installed beside this file from its overlay folder
 # (code-os/claude_deny.local.json). Same shape as claude_deny.json; its rules,
-# retired ids, uncovered entries and dropped rules are added after Git Crafter's own.
+# retired ids, uncovered entries and dropped rules are added after Gitgamesh's own.
 LOCAL = os.path.join(HERE, "claude_deny.local.json")
 
 

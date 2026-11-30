@@ -1,6 +1,6 @@
 {
  "version": 1,
- "comment_purpose": "One Mac account's own facts for the Git Crafter rules, with placeholders only. Copy it to code-os/account.json in the account's private overlay folder and fill it in; claude_os_sync.py apply user-claude --yes --overlay DIR installs it as ~/.claude/code-os/account.json. rules/compute.md, rules/compute-detail.md and rules/keys.md read these fields, and skills/merging/orchestrating.md reads delegate. Names, paths and command shapes only, never a key value (rules/keys.md). Every field takes a source: where the value was read, or the owner's dated words.",
+ "comment_purpose": "One Mac account's own facts for the Gitgamesh rules, with placeholders only. Copy it to code-os/account.json in the account's private overlay folder and fill it in; claude_os_sync.py apply user-claude --yes --overlay DIR installs it as ~/.claude/code-os/account.json. rules/compute.md, rules/compute-detail.md and rules/keys.md read these fields, and skills/merging/orchestrating.md reads delegate. Names, paths and command shapes only, never a key value (rules/keys.md). Every field takes a source: where the value was read, or the owner's dated words.",
  "machine": {
   "model": "<model, chip and memory, and how they were read>",
   "local_seconds": 30,
