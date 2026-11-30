@@ -107,17 +107,17 @@ export function referencedIds(docs) {
 }
 
 // The site's Claude tab, copied under its own ids. The site's blockers.* and
-// simplicity.* stay behind: they measure the site's repo, and Git Crafter's page
-// shows Git Crafter's own, which its own run of the quality template will write
+// simplicity.* stay behind: they measure the site's repo, and Gitgamesh's page
+// shows Gitgamesh's own, which its own run of the quality template will write
 // (orchestrator, 2026-11-03).
 export const SITE_OWN = ["claude."];
 
 // The site's Tokens tab splits this account's Claude tokens by repo
-// (by_repo). Git Crafter's page shows its own row: each tokens.* value for this
+// (by_repo). Gitgamesh's page shows its own row: each tokens.* value for this
 // repo alone, with the site's goal. An account-wide entry, with no by_repo
 // (the weekly plan), stays behind.
-// In Actions it is the repo the run is for; elsewhere Git Crafter's own name.
-export const OWN_REPO = process.env.GITHUB_REPOSITORY?.split("/")[1] || "git-crafter";
+// In Actions it is the repo the run is for; elsewhere Gitgamesh's own name.
+export const OWN_REPO = process.env.GITHUB_REPOSITORY?.split("/")[1] || "gitgamesh";
 // One tokens.* entry narrowed to this repo's row of by_repo, with the site's goal.
 function tokenEntry(id, entry, site, repo) {
   const def = site.defs.find((d) => d.id === id);
@@ -200,5 +200,5 @@ export const LABELS = {
   "deploy.latest_minutes": "Merge to deployed, the latest",
   "models.third_party_share": "AI commits by a third-party model",
   "security.critical_high_open": "Open critical and high alerts",
-  "public.private_refs": "Private references in Git Crafter",
+  "public.private_refs": "Private references in Gitgamesh",
 };

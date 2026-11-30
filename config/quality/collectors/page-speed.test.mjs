@@ -1,4 +1,4 @@
-// Tests for Git Crafter's own page-speed collector. GitHub is a stand-in: every
+// Tests for Gitgamesh's own page-speed collector. GitHub is a stand-in: every
 // gh api call is stubbed, so nothing here reads the network.
 // Run with: node --test config/quality/collectors/page-speed.test.mjs
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { collect, settingsOf } from "./page-speed.mjs";
 
 const ID = "engine.page_seconds";
 const REPO = "o/r";
-const STEP = "Git Crafter's own Quality, Speed and Consumption page";
+const STEP = "Gitgamesh's own Quality, Speed and Consumption page";
 const T = (s) => `2026-11-11T05:${s}Z`;
 // A pages run whose build job ran the step from start to end.
 const run = (id, start, end) => ({
@@ -67,4 +67,14 @@ test("its target times the step pages.yml really runs, reads in CI and has a goa
   assert.match(workflow, new RegExp(`^  ${cfg.job}:$`, "m"), `${cfg.workflow} has the ${cfg.job} job`);
   assert.ok(workflow.includes(`- name: ${cfg.step}\n`), `${cfg.workflow} has the step "${cfg.step}"`);
   assert.deepEqual(settingsOf({}), cfg, "the target's params are the defaults");
+});
+
+test("reads historical Git Crafter step name on main until five Gitgamesh runs land", async () => {
+  const legacyStep = "Git Crafter's own Quality, Speed and Consumption page";
+  const runs = [{
+    run: { id: 42, created_at: T("00:00"), head_sha: "abc42def0" },
+    jobs: { jobs: [{ name: "build", steps: [{ name: legacyStep, started_at: T("01:00"), completed_at: T("01:35") }] }] },
+  }];
+  const got = await collect({ gh: fakeGh(runs), repo: REPO });
+  assert.equal(got[ID].value, 35);
 });

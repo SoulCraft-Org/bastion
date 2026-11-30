@@ -1,6 +1,6 @@
 # API keys
 
-Git Crafter `rules/keys.md`. Before you name, check or use a key, read
+Gitgamesh `rules/keys.md`. Before you name, check or use a key, read
 [`rules/keys-detail.md`](keys-detail.md).
 
 | Rule | Detail |

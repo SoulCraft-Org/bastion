@@ -1,6 +1,6 @@
 # Security
 
-Git Crafter is licensed under [Apache-2.0](LICENSE). SoulCraft publishes it. It began as Code-OS by Colorado Startups ([NOTICE](NOTICE)). Report a security problem privately, never in a public issue.
+Gitgamesh is licensed under [Apache-2.0](LICENSE). SoulCraft publishes it. It began as Code-OS by Colorado Startups ([NOTICE](NOTICE)). Report a security problem privately, never in a public issue.
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
 | Report | GitHub private vulnerability reporting: the repo's Security tab, **Report a vulnerability**. It is on in the repo's security settings |
 | Never | open a public issue for a security problem, or paste a key value anywhere |
 | Then | the fix lands by pull request. The advisory names the reporter unless they ask otherwise |
-| Supported | the newest release tag. A fix lands on `main`. It ships in the next tag. Dependabot offers that tag to every repo that pins Git Crafter |
+| Supported | the newest release tag. A fix lands on `main`. It ships in the next tag. Dependabot offers that tag to every repo that pins Gitgamesh |
 
 ## In scope
 
@@ -30,7 +30,7 @@ flowchart LR
 | `.github/workflows/` | A step that runs untrusted input, or an unpinned action |
 | Any file | A key value, or a private name outside `config/` |
 
-## How Git Crafter stays safe
+## How Gitgamesh stays safe
 
 | Control | Where |
 |---|---|

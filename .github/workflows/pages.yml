@@ -1,6 +1,6 @@
 name: pages
 
-# Builds Git Crafter's pages (Process and Metrics and goals, pages/build.mjs, and
+# Builds Gitgamesh's pages (Process and Metrics and goals, pages/build.mjs, and
 # its own Quality, Speed and Consumption page at quality/, the template
 # measuring this repo through actions/pages with config/quality.json) and
 # deploys them to the repo's GitHub Pages site.
@@ -32,7 +32,7 @@ name: pages
 # GITHUB_TOKEN REST calls of the repo's hourly limit, which setup-node shares (#274). The paths are tools/ci_standard.py
 # changes, the CI standard's one path filter, called with --output; docs and action read the same filter in Python.
 #
-# action: runs actions/pages on Git Crafter itself, as a repo's workflow calls it
+# action: runs actions/pages on Gitgamesh itself, as a repo's workflow calls it
 # (tests/action-config.json), so a broken action shows here before any repo
 # pins it. It reads this repo with GITHUB_TOKEN and uploads process.html as
 # the action-page artifact; it deploys nothing. The Quality page's one-job
@@ -218,7 +218,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: node quality/docs-gate.mjs --base "$BASE" --config config/quality.json
 
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         if: needs.changes.outputs.collect != 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 
@@ -251,7 +251,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 
       - name: No Code count over its limit
@@ -347,7 +347,7 @@ jobs:
 
       # $/actions/pages runs from its own copy of the repo, so its npm ci leaves
       # this checkout without packages; the keyboard pass needs them here.
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 
       # The usability keyboard pass in a real Chrome, which this runner has and
@@ -433,7 +433,7 @@ jobs:
 
       # The Process page reads the Quality page's definitions (yaml), to check
       # and rate each map step.
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 
       # gh-replay.mjs records on a push to main; the daily run on main records the same way, under the push's
@@ -471,7 +471,7 @@ jobs:
           node pages/build.mjs | tee build.log
           { echo "### Page sizes"; echo; sed 's/^wrote /- /' build.log; } >> "$GITHUB_STEP_SUMMARY"
 
-      # The git-crafter-bot App's installation token, read-only and one hour long, minted on main only: it reads
+      # The gitgamesh-bot App's installation token, read-only and one hour long, minted on main only: it reads
       # the needs: github-admin metrics (settings, alerts, secret names, never values) and the needs: project-scope ones (the board).
       # No App key skips it.
       - id: admin-app
@@ -513,7 +513,7 @@ jobs:
         if: steps.replay.outputs.latest == 'true' && needs.changes.outputs.collect != 'true'
         run: node quality/collect.mjs --config config/quality.json --from "$GH_REPLAY_DIR/latest.json" && node quality/build.mjs --config config/quality.json
 
-      - name: Git Crafter's own Quality, Speed and Consumption page
+      - name: Gitgamesh's own Quality, Speed and Consumption page
         if: steps.replay.outputs.latest != 'true' || needs.changes.outputs.collect == 'true'
         uses: $/actions/pages
         with:
@@ -639,7 +639,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         if: ${{ !cancelled() }}
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 

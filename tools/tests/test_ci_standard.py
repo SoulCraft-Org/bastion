@@ -1,7 +1,7 @@
 """test_ci_standard.py: the CI standard's self-test, run by `python3 -I tools/ci_standard.py --self-test`.
 
 Seeded known-good and known-bad repos, changes in a scratch git repo, the parser, the embed, and the four embedded
-files run alone, as on a runner with no Git Crafter checkout. It stays out of ci-standard.yml, so the workflow's copy of
+files run alone, as on a runner with no Gitgamesh checkout. It stays out of ci-standard.yml, so the workflow's copy of
 ci_standard.py exits 2 for --self-test. ci_standard.py puts tools/ on sys.path before it imports this file.
 """
 
@@ -131,8 +131,8 @@ CANCEL = f"  cancel-in-progress: {EXPR} github.event_name == 'pull_request' }}}}
 CASES = [
     ("no caller", {".github/workflows/ci.yml": None}, {"caller"}),
     ("a caller only on push", edit(".github/workflows/ci.yml", "  pull_request:\n", ""), {"caller"}),
-    ("another owner's Git Crafter", edit(".github/workflows/ci.yml", "example-org/code-os", "another.org/code-os"), set()),
-    ("a repo that is not Git Crafter", edit(".github/workflows/ci.yml", "example-org/code-os", "example-org/other"), {"caller"}),
+    ("another owner's Gitgamesh", edit(".github/workflows/ci.yml", "example-org/code-os", "another.org/code-os"), set()),
+    ("a repo that is not Gitgamesh", edit(".github/workflows/ci.yml", "example-org/code-os", "example-org/other"), {"caller"}),
     ("a tag pin", edit(".github/workflows/ci.yml", f"@{PIN} # v1", "@v1"), {"pin", "pinned"}),
     ("a short SHA pin", edit(".github/workflows/ci.yml", f"@{PIN}", f"@{PIN[:7]}"), {"pin", "pinned"}),
     ("no version comment", edit(".github/workflows/ci.yml", " # v1", ""), {"pin"}),
@@ -227,7 +227,7 @@ def test_repos(wrong: list):
         expect(wrong, "workflow chooser without ci-overflow runner job fails unwaivable blacksmith",
                {".github/workflows/ci.yml": ci_fh.read(), ".github/workflows/pages.yml": fake_runner}, {"blacksmith"})
     # Its actions are locked, so it is checked beside the lockfile that records them, and its standard job's runner
-    # input beside Git Crafter's written exception for it.
+    # input beside Gitgamesh's written exception for it.
     with open(WORKFLOW, encoding="utf-8") as fh, open(os.path.join(os.path.dirname(WORKFLOW), "actions.lock"), encoding="utf-8") as lock:
         own, locks = fh.read(), lock.read()
     with open(os.path.join(TOOLS, "..", ".github", "ci-standard.json"), encoding="utf-8") as fh:
@@ -309,11 +309,14 @@ def test_exceptions(wrong: list):
         if "usage" not in repo_with({**GOOD, ".github/ci-standard.json": json.dumps({"version": 1, "exceptions": cfg})}):
             wrong.append(f"accepted an exception with {label}")
     local = repo_with({".github/workflows/verify.yml": CALLER.replace(f"{EXAMPLE}@{PIN} # v1", LOCAL_STANDARD)})
-    if not local.get("follows") or local["caller"]["local"] is not True or local["behind"] != {"commits": 0, "note": "Git Crafter calls the standard by local path"}:
-        wrong.append(f"Git Crafter's own local caller: {local}")
-    renamed = repo_with({**GOOD, ".github/workflows/ci.yml": GOOD[".github/workflows/ci.yml"].replace("/code-os/", "/git-crafter/")})
-    if not renamed.get("follows") or renamed["caller"].get("repo") != "git-crafter":
-        wrong.append(f"a caller of <owner>/git-crafter is not the standard: {renamed}")
+    if not local.get("follows") or local["caller"]["local"] is not True or local["behind"] != {"commits": 0, "note": "Gitgamesh calls the standard by local path"}:
+        wrong.append(f"Gitgamesh's own local caller: {local}")
+    renamed = repo_with({**GOOD, ".github/workflows/ci.yml": GOOD[".github/workflows/ci.yml"].replace("/code-os/", "/gitgamesh/")})
+    if not renamed.get("follows") or renamed["caller"].get("repo") != "gitgamesh":
+        wrong.append(f"a caller of <owner>/gitgamesh is not the standard: {renamed}")
+    legacy = repo_with({**GOOD, ".github/workflows/ci.yml": GOOD[".github/workflows/ci.yml"].replace("/code-os/", "/git-crafter/")})
+    if not legacy.get("follows") or legacy["caller"].get("repo") != "git-crafter":
+        wrong.append(f"a caller of <owner>/git-crafter is not the standard: {legacy}")
     if repo_with({})["follows"]:
         wrong.append("a repo with no workflows follows the standard")
     if behind("main", "example-org") != {"could_not_check": "no full SHA pin"}:

@@ -318,7 +318,7 @@ describe("Security and quality: Actions hardening, supply chain and Claude Code"
     assert.deepEqual(out["security.dependabot_cooldown"].detail, [{ label: "npm /", value: 14, unit: "days" }, { label: "pip /", value: 3, unit: "days" }]);
   });
 
-  it("Git Crafter's own Dependabot config groups every feed and waits params.cooldown_days, and .nvmrc pins an LTS major", async () => {
+  it("Gitgamesh's own Dependabot config groups every feed and waits params.cooldown_days, and .nvmrc pins an LTS major", async () => {
     const codeOs = path.join(FIXTURES, "..", "..", "..");
     const out = await run({ root: codeOs });
     assert.equal(out["settings.dependabot_grouping"].value, 100, JSON.stringify(out["settings.dependabot_grouping"]));
@@ -573,11 +573,11 @@ describe("Security and quality: Actions hardening, supply chain and Claude Code"
     assert.match(none["security.claude_review_share"].could_not_check, /no merged PR .* params\.review_paths names/);
   });
 
-  // Git Crafter's own settings (#191): they only narrow what a session may read, so they grant nothing.
-  it("Git Crafter's .claude/settings.json is deny-only", () => {
+  // Gitgamesh's own settings (#191): they only narrow what a session may read, so they grant nothing.
+  it("Gitgamesh's .claude/settings.json is deny-only", () => {
     const root = path.join(HERE, "..", "..", "..");
     const file = path.join(root, ".claude", "settings.json");
-    assert.ok(existsSync(file), "Git Crafter has a .claude/settings.json");
+    assert.ok(existsSync(file), "Gitgamesh has a .claude/settings.json");
     const settings = JSON.parse(readFileSync(file, "utf8"));
     // autoCompactWindow sizes a session's context (#693); enabledPlugins only switches plugins on, all of them (owner, 2026-11-23: every plugin stays on), and deniedMcpServers only switches servers off (#754). Neither adds a permission rule, so they may sit beside the deny list.
     const granting = Object.keys(settings).filter((k) => !["permissions", "autoCompactWindow", "enabledPlugins", "deniedMcpServers"].includes(k));

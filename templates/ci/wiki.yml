@@ -8,7 +8,7 @@ name: wiki
 # A wiki is a git repository at <repo>.wiki.git, and only pushes to its default branch go live (docs.github.com,
 # Adding or editing wiki pages, read 2026-11-13). Plain git only: no third-party action and no REST or GraphQL
 # request. The wiki mirrors the folder: a page removed from wiki/ is removed from the wiki. It commits and pushes
-# only when a page changed. Git Crafter runs the same file from on: down (.github/workflows/wiki.yml).
+# only when a page changed. Gitgamesh runs the same file from on: down (.github/workflows/wiki.yml).
 on:
   push:
     branches: [main]

@@ -1,7 +1,7 @@
-# Git Crafter CI pool: one meter per org for Blacksmith's $12 monthly free credit, run from the org's .github repo
+# Gitgamesh CI pool: one meter per org for Blacksmith's $12 monthly free credit, run from the org's .github repo
 # (templates/ci/ci-pool.yml), with tools/ci_pool.py at the pinned commit. Nothing is copied into the repo.
 #
-#   - uses: SoulCraft-Org/git-crafter/actions/ci-pool@<full sha> # vN
+#   - uses: SoulCraft-Org/gitgamesh/actions/ci-pool@<full sha> # vN
 #     with:
 #       client-id: ${{ vars.CI_POOL_APP_CLIENT_ID }}
 #       private-key: ${{ secrets.CI_POOL_APP_KEY }}
@@ -14,7 +14,7 @@
 # BLACKSMITH_ORG_TOKEN in a job of its own, with the CLI pinned by SHA-256 (below): the meter job never sees it.
 # Without that cost the reading is complete: false, so no chooser takes Blacksmith.
 # Exit 3 from the meter leaves CI_POOL as it was, so it goes stale and every chooser falls back to ubuntu-latest.
-name: Git Crafter CI pool
+name: Gitgamesh CI pool
 description: Meters an org's Blacksmith dollars into the org variable CI_POOL and closes the Blacksmith runner groups at the hard stop.
 inputs:
   mode:

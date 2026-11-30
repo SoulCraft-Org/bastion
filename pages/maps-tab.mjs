@@ -157,7 +157,7 @@ ${panelSide(step, cfg, data)}
 // the Quality page's daily runs, oldest first, for each step's trend line.
 export function mapsTab(data, goalsDoc, mapsDoc, defs, repos, metricsHref, history = []) {
   const maps = mapsDoc?.maps ?? [];
-  if (!maps.length) return `<section class="hero flow"><p class="empty">This repo names no process maps yet. Its config's docs.maps names its own file, one map per category it needs; Git Crafter maps.json is the example.</p></section>`;
+  if (!maps.length) return `<section class="hero flow"><p class="empty">This repo names no process maps yet. Its config's docs.maps names its own file, one map per category it needs; Gitgamesh maps.json is the example.</p></section>`;
   const goals = goalIndex(goalsDoc);
   const cfg = { repo_url: mapsDoc.repo_url, repos };
   const readoutsByMap = {};

@@ -24,7 +24,7 @@ flowchart LR
 |---|---|
 | `repos` | the repo the page reads. The first is its own |
 | `repo_url` | `https://github.com/<owner>/<repo>/blob/main`, where each rule link points |
-| `docs` | `maps` names this file: it is the maps file too. Git Crafter's goals and process docs fill the rest |
+| `docs` | `maps` names this file: it is the maps file too. Gitgamesh's goals and process docs fill the rest |
 | `maps` | `{ "use": "<id>" }` per map ([pages/maps](../../pages/maps/README.md)) |
 | `data` | the file the collector writes and the build reads |
 | `history` | a folder of daily files, or `null` for none |

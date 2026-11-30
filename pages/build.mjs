@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds Git Crafter's two pages into pages/dist/: index.html (Process) and
+// Builds Gitgamesh's two pages into pages/dist/: index.html (Process) and
 // metrics.html (Metrics and goals), from goals.json, process.json, the
-// repo's own maps (Git Crafter's: maps.json; optional), data/org.json, the
+// repo's own maps (Gitgamesh's: maps.json; optional), data/org.json, the
 // repo's own Quality run (each map step's value) and data/history/*.json. CI runs it (pages.yml);
 // it reads files and writes two, nothing else.
 //
@@ -33,23 +33,23 @@ export const BUDGET = 700_000;
 const ROOT = join(PAGES, "..");
 
 // Where a build writes, which pages and tabs it draws, and how they are
-// framed. Git Crafter's own unless a repo's --config says otherwise. A nav item
+// framed. Gitgamesh's own unless a repo's --config says otherwise. A nav item
 // names one of these pages, or an href of its own (a repo's Quality page).
 export const PAGE_DEFAULTS = {
   out: "pages/dist",
   pages: { process: "index.html", metrics: "metrics.html" },
   tabs: null, // every tab the docs allow
-  heading: "Git Crafter",
+  heading: "Gitgamesh",
   collector: "tools/collect_org.mjs",
   // The Quality page config (quality/config.mjs) whose metric ids the maps
   // must use. A repo's --config names its own; null reads the repo's
-  // quality/config.json, else the template's defaults. Git Crafter's own build
+  // quality/config.json, else the template's defaults. Gitgamesh's own build
   // reads CODE_OS_QUALITY_CONFIG (qualityConfigPath), never a repo's.
   quality_config: null,
   nav: [
     { page: "process", label: "Process", icon: "plan" },
     { page: "metrics", label: "Metrics and goals", icon: "measure" },
-    // Git Crafter's own Quality, Speed and Consumption page, which pages.yml
+    // Gitgamesh's own Quality, Speed and Consumption page, which pages.yml
     // builds into quality/ with config/quality.json.
     { href: "quality/", label: "Quality, Speed and Consumption", icon: "speed" },
   ],
@@ -57,14 +57,14 @@ export const PAGE_DEFAULTS = {
 // PAGE_DEFAULTS with the keys config sets that it knows; others are dropped.
 export const pageConfig = (config = {}) => ({ ...PAGE_DEFAULTS, ...Object.fromEntries(Object.entries(config).filter(([k]) => k in PAGE_DEFAULTS)) });
 
-// Git Crafter's own Quality page config (#78), for its own build, the one with no
+// Gitgamesh's own Quality page config (#78), for its own build, the one with no
 // --config. A repo's config that names none gets null, its own default.
 export const CODE_OS_QUALITY_CONFIG = "config/quality.json";
 // The Quality config whose metric ids the maps use: the page config's,
-// Git Crafter's own for its own build, else null (the repo's default).
+// Gitgamesh's own for its own build, else null (the repo's default).
 export const qualityConfigPath = (config = null) => pageConfig(config ?? {}).quality_config ?? (config ? null : CODE_OS_QUALITY_CONFIG);
 
-// The repo's Quality page definitions by id: Git Crafter's template targets with
+// The repo's Quality page definitions by id: Gitgamesh's template targets with
 // the repo's laid over them, on the tabs its Quality config shows, the same
 // call the Quality page builds from; ids is their ids, and history the
 // folder of its daily runs, which draw each step's trend line. When they cannot be
@@ -96,9 +96,9 @@ function targetIds(dirs) {
   return ids.size ? ids : null;
 }
 
-// A doc path as the footer shows it: Git Crafter's own by its name in Git Crafter,
+// A doc path as the footer shows it: Gitgamesh's own by its name in Gitgamesh,
 // a repo's own as its repo path.
-const shown = (p) => (p && isAbsolute(p) && !relative(ROOT, p).startsWith("..") ? `Git Crafter ${relative(ROOT, p)}` : p);
+const shown = (p) => (p && isAbsolute(p) && !relative(ROOT, p).startsWith("..") ? `Gitgamesh ${relative(ROOT, p)}` : p);
 
 // Reads the docs a build draws from; null with the error when one cannot be read.
 function loadDocs(root, config) {

@@ -1,5 +1,5 @@
 {
- "comment": "A known-good maps file for tests/pages-build.test.mjs: three maps (the last a fork), each step scored by one metric on Git Crafter's Quality page.",
+ "comment": "A known-good maps file for tests/pages-build.test.mjs: three maps (the last a fork), each step scored by one metric on Gitgamesh's Quality page.",
  "repo_url": "https://github.com/example/repo/blob/main",
  "maps": [
   {

@@ -1,4 +1,4 @@
-// What a run reads: the scope (repos, docs, site) for Git Crafter and for a repo's
+// What a run reads: the scope (repos, docs, site) for Gitgamesh and for a repo's
 // --config, and the docs it names.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -12,7 +12,7 @@ import { OWN_REPO } from "./org_site.mjs";
 
 // ---- Scope ----------------------------------------------------------------
 
-// Which repos a run reads, and where its inputs and outputs live. Git Crafter's own
+// Which repos a run reads, and where its inputs and outputs live. Gitgamesh's own
 // run reads every repo in the org and the site's data through the contents API.
 // A repo that installs the Process page (claude_os_sync.py kit) passes its own
 // --config: its repos, its data on disk, and its docs. Paths are relative to
@@ -27,12 +27,12 @@ export const SCOPE = {
   // root null: read through the contents API at main. A folder: read from disk,
   // the first file in data where a metric is measured winning.
   site: { repo: SITE_REPO, root: null, data: ["quality/data/local.json"], targets: "quality/targets" },
-  // maps: the repo's own process maps (maps.json is Git Crafter's, and the format's
-  // example). A repo's config names its own; it never gets Git Crafter's.
+  // maps: the repo's own process maps (maps.json is Gitgamesh's, and the format's
+  // example). A repo's config names its own; it never gets Gitgamesh's.
   docs: { goals: "goals.json", process: "process.json", maps: "maps.json", rules: "rules/delegation.md" },
   data: "data/org.json",
   history: "data/history",
-  public: true, // Git Crafter's own public.private_refs
+  public: true, // Gitgamesh's own public.private_refs
 };
 
 // The default scope with a JSON file's keys laid over it, site and docs merged.
@@ -41,8 +41,8 @@ export function scopeFrom(json = {}) {
 }
 
 // A repo's --config: it must name its repos, so its run never falls back to
-// the org's list, and Git Crafter's own public.* stays off unless it asks. A doc
-// the config does not name is Git Crafter's own, as an absolute path into this
+// the org's list, and Gitgamesh's own public.* stays off unless it asks. A doc
+// the config does not name is Gitgamesh's own, as an absolute path into this
 // checkout (the pages action's, in a repo's CI), so a repo names only what
 // is its own. The maps are the exception: a repo has only the maps it names.
 const REPO_NAME = /^[\w.-]+$/;
@@ -53,7 +53,7 @@ function checkConfig(json) {
   if (!Array.isArray(json.repos) || !json.repos.length || !json.repos.every((r) => typeof r === "string" && REPO_NAME.test(r))) {
     throw new Error("--config needs repos: a list of repo names, so the run reads only those");
   }
-  if (json.docs && "steps" in json.docs) throw new Error("docs.steps is gone: name the repo's own process maps as docs.maps (Git Crafter maps.json is the example)");
+  if (json.docs && "steps" in json.docs) throw new Error("docs.steps is gone: name the repo's own process maps as docs.maps (Gitgamesh maps.json is the example)");
 }
 
 // A repo's --config, checked, as a scope that reads its own repo first.

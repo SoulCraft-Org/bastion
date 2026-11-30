@@ -65,7 +65,7 @@ const packsOf = (config) => config.packs ?? [];
 // Throws unless every pack's folder is there: a missing checkout is a usage error, never an empty tab.
 function checkedOut(packs) {
   const gone = packs.find((p) => !existsSync(p.dir));
-  if (gone?.builtin) throw new Error(`pack ${gone.spec} is not at ${gone.dir}: this Git Crafter has no built-in pack for that level yet`);
+  if (gone?.builtin) throw new Error(`pack ${gone.spec} is not at ${gone.dir}: this Gitgamesh has no built-in pack for that level yet`);
   if (gone) throw new Error(`pack ${gone.spec} is not at ${gone.dir}; actions/pages checks it out, and a --local run names a folder`);
 }
 

@@ -1,6 +1,6 @@
 # Writing and gates
 
-Git Crafter `rules/writing-and-gates.md`.
+Gitgamesh `rules/writing-and-gates.md`.
 
 | Scope | Rule |
 |---|---|

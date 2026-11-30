@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""ci_standard.py: the Git Crafter CI standard's checks, and whether a repo follows it.
+"""ci_standard.py: the Gitgamesh CI standard's checks, and whether a repo follows it.
 
-The standard is one reusable workflow in Git Crafter, .github/workflows/ci-standard.yml (templates/ci/README.md). Each
-repo calls it in about ten lines, pinned to a full Git Crafter commit SHA with a # v1 comment that Dependabot bumps.
+The standard is one reusable workflow in Gitgamesh, .github/workflows/ci-standard.yml (templates/ci/README.md). Each
+repo calls it in about ten lines, pinned to a full Gitgamesh commit SHA with a # v1 comment that Dependabot bumps.
 GitHub's pool only for now: ubuntu-slim for short jobs, ubuntu-latest for standard ones, and the org's $0 Actions
 budget with prevent_further_usage as the hard stop. Free tiers and included minutes only (owner, 2026-11-02).
 
 This file, ci_standard_yaml.py (the parser), ci_standard_rules.py (the rules) and ci_standard_actions.py (the pinned
 rule) are the one definition. `embed` writes the four, verbatim, into the workflow's run block, so a caller's run uses the copies at the caller's pin: a
-called workflow cannot read private Git Crafter files with the caller's token, and a pull request in the caller cannot
+called workflow cannot read private Gitgamesh files with the caller's token, and a pull request in the caller cannot
 edit them. tools/verify.sh runs `embed` to prove the copies are current. Actions evaluates an expression anywhere in a
 workflow, so these sources never spell one (EXPR). The embed command (ci_standard_embed.py) and the self-test
 (tests/test_ci_standard.py) stay outside the workflow; there both exit 2 with a pointer.
 
     ci_standard.py check [--repo DIR] [--json] [--behind]
         every workflow in DIR/.github/workflows; --behind also asks gh how many commits the pin is behind
-        Git Crafter main
+        Gitgamesh main
     ci_standard.py changes --paths=LINES [--base=SHA] [--output=NAME]
         NAME=true (default run) when the change since BASE touched a path glob or .github/workflows/; unknown means
         run. NAME is the step output, so one step can ask twice: the standard job's own paths, a docs-only change.
@@ -32,7 +32,7 @@ counted as following.
 
 Rules, one id each; templates/ci/README.md explains each one:
 
-    caller       a pull_request workflow has a job that uses <owner>/git-crafter/.github/workflows/ci-standard.yml (or code-os, its old name)
+    caller       a pull_request workflow has a job that uses <owner>/gitgamesh/.github/workflows/ci-standard.yml (or code-os, its old name)
     pin          that uses: is at a full 40-character commit SHA, with a version comment such as # v1
     dependabot   .github/dependabot.yml has a github-actions entry, which bumps the pin
     permissions  every workflow has a top-level permissions mapping of read or none; no job has write-all
@@ -68,7 +68,7 @@ import re
 import subprocess
 import sys
 
-# python3 -I leaves this folder off sys.path; the parser and the rules sit beside this file, in Git Crafter and in the
+# python3 -I leaves this folder off sys.path; the parser and the rules sit beside this file, in Gitgamesh and in the
 # workflow's $RUNNER_TEMP alike. Appended, so the standard library always wins a name.
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
@@ -153,9 +153,9 @@ def exit_code(result: dict) -> int:
 
 
 def caller_line(c: dict, lag) -> str:
-    """The caller, its pin and, when known, how far behind Git Crafter main the pin is."""
+    """The caller, its pin and, when known, how far behind Gitgamesh main the pin is."""
     pin = "a local path" if c["local"] else f"{c['pin']} ({c['version'] or 'no version comment'})"
-    lagged = "" if not lag else f", {lag['commits']} commits behind Git Crafter main" if "commits" in lag else f", behind: {lag['could_not_check']}"
+    lagged = "" if not lag else f", {lag['commits']} commits behind Gitgamesh main" if "commits" in lag else f", behind: {lag['could_not_check']}"
     return f"  caller: {c['file']}/{c['job']} at {pin}{lagged}"
 
 
@@ -182,11 +182,11 @@ def as_json(result: dict) -> str:
 
 
 def beside(name: str, what: str):
-    """The path of a Git Crafter file this one runs, or None after printing where it lives (absent in the workflow)."""
+    """The path of a Gitgamesh file this one runs, or None after printing where it lives (absent in the workflow)."""
     path = os.path.join(HERE, name)
     if os.path.isfile(path):
         return path
-    print(f"ci-standard: usage: {what} needs tools/{name}, which only a Git Crafter checkout has")
+    print(f"ci-standard: usage: {what} needs tools/{name}, which only a Gitgamesh checkout has")
     return None
 
 

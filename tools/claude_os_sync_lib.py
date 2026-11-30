@@ -41,7 +41,7 @@ CLEAN_STATUSES = (IN_SYNC,)
 MERGED_BRANCH = "main"
 MERGED_REF = "refs/remotes/origin/main"
 
-# A source with this prefix comes from the --overlay folder, not the Git Crafter
+# A source with this prefix comes from the --overlay folder, not the Gitgamesh
 # root. A manifest may not use it.
 OVERLAY_PREFIX = "overlay:"
 # The only folders an overlay may install into: the account's config and its
@@ -51,7 +51,7 @@ OVERLAY_DIRS = ("code-os", "rules")
 
 def source_path(canonical_root, spec, src):
     """Return (root, absolute path) for a source: the overlay folder for an
-    overlay source, else the Git Crafter root."""
+    overlay source, else the Gitgamesh root."""
     if src.startswith(OVERLAY_PREFIX):
         root = spec["overlay"]
         return root, os.path.join(root, src[len(OVERLAY_PREFIX):])
@@ -116,7 +116,7 @@ def unsafe(root, dest):
 
 
 def unsafe_source(canonical_root, src_abs):
-    """Why src_abs is no file to copy, or None. A committed link, in Git Crafter
+    """Why src_abs is no file to copy, or None. A committed link, in Gitgamesh
     or an overlay, could pull a file from outside it into ~/.claude, where
     every session reads it. canonical_root is the root src_abs came from."""
     if os.path.islink(src_abs):
@@ -267,7 +267,7 @@ def protected_why(repo_path):
 
 
 def root_sources(spec):
-    """The repo's Git Crafter sources that exist, relative to ROOT."""
+    """The repo's Gitgamesh sources that exist, relative to ROOT."""
     return [src for src in spec["files"]
             if not src.startswith(OVERLAY_PREFIX)
             and os.path.exists(os.path.join(ROOT, src))]
@@ -286,7 +286,7 @@ def merged_only(manifest_path, manifest, repo, repo_path,
     if why:
         return why
     if not within(manifest_path, ROOT):
-        return ("the manifest %s is outside the Git Crafter checkout %s"
+        return ("the manifest %s is outside the Gitgamesh checkout %s"
                 % (manifest_path, ROOT))
     spec = manifest["repos"][repo]
     paths = [os.path.relpath(os.path.realpath(manifest_path), ROOT)]
@@ -309,7 +309,7 @@ def check_repo_spec(name, spec):
     for src in spec["files"]:
         if escapes(src) or src.startswith(OVERLAY_PREFIX):
             raise ValueError("source %r must be relative and inside the "
-                             "Git Crafter root" % src)
+                             "Gitgamesh root" % src)
     for dest in spec["files"].values():
         if escapes(dest):
             raise ValueError("destination %r must be relative to the repo "

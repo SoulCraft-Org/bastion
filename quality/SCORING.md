@@ -43,7 +43,7 @@ A targets entry may set `gate: true`: a reading worse than the goal is a problem
 | `actions/pages` | still builds the pages (mode all) or uploads the run (mode collect) |
 | Then | fails a pull request or merge queue run; a push publishes the page |
 | A dropped metric | may still gate: it is collected and checked, but stays off the page and out of the score |
-| The template's one gate | `docs.unmapped`, so a repo's `pull_request` trigger must include its doc globs. A repo's override may gate any other metric ([CONFIG.md](CONFIG.md)). Git Crafter blocks on twelve Code counts, four of them unscored, and warns on four unused-code counts. `code-gate` in `pages.yml` runs them. Git Crafter's own `docs-gate` job also runs `quality/docs-gate.mjs`. It fails a changed doc that crosses the reading goal, drops under the visual bar or gains a markup fault, against its base copy |
+| The template's one gate | `docs.unmapped`, so a repo's `pull_request` trigger must include its doc globs. A repo's override may gate any other metric ([CONFIG.md](CONFIG.md)). Gitgamesh blocks on twelve Code counts, four of them unscored, and warns on four unused-code counts. `code-gate` in `pages.yml` runs them. Gitgamesh's own `docs-gate` job also runs `quality/docs-gate.mjs`. It fails a changed doc that crosses the reading goal, drops under the visual bar or gains a markup fault, against its base copy |
 
 ## Exit codes
 

@@ -1,9 +1,9 @@
-# Git Crafter spec
+# Gitgamesh spec
 
 | Field | Value |
 |---|---|
 | Status | Draft, 2026-11-25. Waits for the owner's answer on the open choices |
-| Repo | `SoulCraft-Org/git-crafter`, public, Apache-2.0 |
+| Repo | `SoulCraft-Org/gitgamesh`, public, Apache-2.0 |
 | Written from | [README](README.md), [goals.json](goals.json), [CONTRIBUTING](CONTRIBUTING.md) and the open issues. No goal here is new |
 | Tracks | #579 |
 

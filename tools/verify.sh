@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# verify.sh: every Git Crafter check in one place. CI runs this file; sessions
+# verify.sh: every Gitgamesh check in one place. CI runs this file; sessions
 # read its result with gh pr checks and never run it on this Mac
 # (rules/compute.md). One file, so the checks cannot drift. Exit 0 only when
 # all pass.

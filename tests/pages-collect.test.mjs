@@ -1,7 +1,7 @@
 // node --test tests/pages-collect.test.mjs: the collector, the workflow
 // reader, and the run's scope, phases and flags. CI runs every
 // tests/pages*.test.mjs through tools/verify.sh. They sit outside pages/, so
-// the kit a repo installs from pages/ carries no test that needs Git Crafter's
+// the kit a repo installs from pages/ carries no test that needs Gitgamesh's
 // own files.
 
 import assert from "node:assert/strict";
@@ -183,7 +183,7 @@ test("a failed read is null, never zero: totals name the repo, rates leave it ou
   assert.match(c["ci.latest_commit_minutes"].source, /not read: b$/);
 });
 
-test("site metrics: claude.* and an id the pages name keep their ids; the site's blockers.* stays behind for Git Crafter's own", () => {
+test("site metrics: claude.* and an id the pages name keep their ids; the site's blockers.* stays behind for Gitgamesh's own", () => {
   const site = {
     repo: "example-site",
     commit: "abcdef1234",
@@ -196,7 +196,7 @@ test("site metrics: claude.* and an id the pages name keep their ids; the site's
   assert.deepEqual(m["claude.x"].target, { direction: "higher", goal: 90, near: 80, unit: "%", goal_source: "example-site quality/targets/claude.json: g" });
 });
 
-test("own tokens: Git Crafter's row of each tokens.* split, with the site's goal; account-wide entries stay behind", () => {
+test("own tokens: Gitgamesh's row of each tokens.* split, with the site's goal; account-wide entries stay behind", () => {
   const site = {
     commit: "abcdef1234",
     defs: [{ id: "tokens.latest_pr_rework_tokens", file: "tokens.json", label: "Rework tokens on the latest merged PR", unit: "tokens", direction: "lower", goal: 200000, near: 500000, goal_source: "g" }],
@@ -273,7 +273,7 @@ test("the workflow reader takes name, triggers, jobs, needs, runners and steps",
   assert.deepEqual(Object.keys(readWorkflow("on: [push, pull_request]\njobs: {}\n").events), ["push", "pull_request"]);
 });
 
-test("a job's if keeps it off an event, block conditions included: Git Crafter's own pages.yml", () => {
+test("a job's if keeps it off an event, block conditions included: Gitgamesh's own pages.yml", () => {
   const wf = readWorkflow(readFileSync(join(ROOT, ".github", "workflows", "pages.yml"), "utf8"));
   const deploy = wf.jobs.find((j) => j.id === "deploy");
   assert.equal(runsFor(deploy, "pull_request"), false);
@@ -301,7 +301,7 @@ test("suites are found by job and step names too, in a workflow named CI", () =>
 });
 
 test("a job that calls the CI standard is a test suite, as templates/ci/ci.yml has it", () => {
-  const ci = "name: ci\non:\n  pull_request:\njobs:\n  ci:\n    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@0123456789abcdef0123456789abcdef01234567 # v7.0.0\n    with:\n      short: node --test\n";
+  const ci = "name: ci\non:\n  pull_request:\njobs:\n  ci:\n    uses: SoulCraft-Org/gitgamesh/.github/workflows/ci-standard.yml@0123456789abcdef0123456789abcdef01234567 # v7.0.0\n    with:\n      short: node --test\n";
   const t = repoTests({ workflows: [{ name: "ci.yml", text: ci }], hooks: [] }, new Map());
   assert.equal(t.rows.length, 1);
   assert.equal(t.rows[0].suite, "ci");
@@ -419,7 +419,7 @@ test("a repo's scope reads its own repos, never the org's list, and a branch it 
   assert.deepEqual(list, [{ name: "example-site", default_branch: "trunk" }, { name: "gone", default_branch: "main" }]);
   assert.ok(!calls.some((p) => p.startsWith("orgs/")), "no org listing, which a repo's GITHUB_TOKEN cannot read");
   assert.match(errors[0], /gone default branch: HTTP 404/);
-  assert.equal(SCOPE.repos, null, "Git Crafter's own run still lists the org");
+  assert.equal(SCOPE.repos, null, "Gitgamesh's own run still lists the org");
 });
 
 test("an adopter's override of a pack's metric rates: the config's packs resolve before the site targets are read", () => {
@@ -547,7 +547,7 @@ test("a repo's own run makes no org-wide call, reads its own alerts, and runs on
     assert.deepEqual(calls.filter((c) => new RegExp(`repos/${ORG}/(?!one\\b)|name:"(?!one")`).test(c)), [], "no other repo's reads");
     assert.ok(calls.includes(`rest repos/${ORG}/one/dependabot/alerts?state=open&severity=critical,high&per_page=100`));
     assert.match(data.metrics["security.critical_high_open"].could_not_check, /HTTP 403/);
-    assert.equal(data.metrics["public.private_refs"]?.value, undefined, "Git Crafter's own public.* is off");
+    assert.equal(data.metrics["public.private_refs"]?.value, undefined, "Gitgamesh's own public.* is off");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -575,7 +575,7 @@ test("the pages action runs scripts that exist, passes its inputs only through e
   assert.match(yml, /default: \$\{\{ github\.token \}\}/);
   for (const line of yml.split("\n").filter((l) => /^\s*run:/.test(l))) assert.doesNotMatch(line, /\$\{\{/, `an input reaches a run line only through env: ${line.trim()}`);
   const cfg = readJson("tests/action-config.json");
-  assert.deepEqual(configScope(cfg).repos, ["git-crafter"], "the action job's config is a valid repo scope");
+  assert.deepEqual(configScope(cfg).repos, ["gitgamesh"], "the action job's config is a valid repo scope");
 });
 
 test("the pages action's admin-read-token is optional and reaches the Quality collect step's env alone; pages.yml passes it on main only", () => {
@@ -620,13 +620,13 @@ test("the pages action pins each remote step by full SHA with its version commen
   }
 });
 
-test("under --config a doc the repo does not name is Git Crafter's own, except the maps; one it names is the repo's", () => {
+test("under --config a doc the repo does not name is Gitgamesh's own, except the maps; one it names is the repo's", () => {
   const s = configScope({ repos: ["one"], docs: { maps: "quality/process/maps.json", rules: null } });
   assert.equal(s.docs.goals, join(ROOT, "goals.json"));
   assert.equal(s.docs.process, join(ROOT, "process.json"));
   assert.equal(configScope({ repos: ["one"] }).docs.rules, join(ROOT, "rules", "delegation.md"));
   assert.equal(s.docs.maps, "quality/process/maps.json");
-  assert.equal(configScope({ repos: ["one"] }).docs.maps, null, "a repo never gets Git Crafter's maps");
+  assert.equal(configScope({ repos: ["one"] }).docs.maps, null, "a repo never gets Gitgamesh's maps");
   assert.equal(s.docs.rules, null, "a repo can turn a doc off");
   const docs = readDocsFrom(join(tmpdir(), "no-such-repo"), { ...s.docs, maps: null });
   assert.equal(docs.goals.outcomes.length, readJson("goals.json").outcomes.length, "an absolute path ignores the repo root");
@@ -720,7 +720,7 @@ test("the two halves, joined through JSON, give the run one call gives, the site
     assert.equal(whole.metrics["pull_requests.fixed_after_review"].value, 45, "the Review step's metric comes from the site's data");
     assert.equal(whole.metrics["pull_requests.fixed_after_review"].copied_from, "example-site", "a copy names the repo its number belongs to");
     assert.equal(whole.own_repo, scope.own_repo);
-    assert.notEqual(whole.metrics["pr.latest_merge_hours"].value, 999, "Git Crafter's own reading of an id wins over the site's entry");
+    assert.notEqual(whole.metrics["pr.latest_merge_hours"].value, 999, "Gitgamesh's own reading of an id wins over the site's entry");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

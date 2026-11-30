@@ -21,7 +21,7 @@ export const repoBars = (e, repos) =>
     .sort((a, b) => b.value - a.value);
 // A repo's GitHub URL.
 export const ghRepo = (org, r) => `https://github.com/${org}/${r}`;
-// Where a number came from and when, for a metric no Git Crafter goal rates.
+// Where a number came from and when, for a metric no Gitgamesh goal rates.
 export const srcTip = (e) => [e?.source, e?.read_at ? `read ${when(e.read_at)}` : ""].filter(Boolean).join("; ");
 
 // The status a value earns against a goal definition: meets, near or misses.
