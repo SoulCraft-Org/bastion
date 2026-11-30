@@ -91,7 +91,7 @@
   "gate": true,
   "goal": 100,
   "near": 90,
-  "goal_source": "Git Crafter's own goal: every shared function says what it does, as all functions a module exports should have docstrings (PEP 257, peps.python.org/pep-0257, last modified 2024-04-17, read 2026-11-10); near is the template's goal"
+  "goal_source": "Gitgamesh's own goal: every shared function says what it does, as all functions a module exports should have docstrings (PEP 257, peps.python.org/pep-0257, last modified 2024-04-17, read 2026-11-10); near is the template's goal"
  },
  {
   "id": "code.worker_wall_max_ms",

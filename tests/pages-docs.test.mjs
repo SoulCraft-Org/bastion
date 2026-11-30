@@ -113,7 +113,7 @@ test("goals rate per repo, and an inverted pass reads 100 less the share", () =>
   assert.deepEqual(total.byRepo, {});
 });
 
-test("quality_config: only Git Crafter's own build reads config/quality.json; a repo's config that names none never resolves to it", () => {
+test("quality_config: only Gitgamesh's own build reads config/quality.json; a repo's config that names none never resolves to it", () => {
   assert.equal(PAGE_DEFAULTS.quality_config, null);
   assert.equal(pageConfig({ repos: ["one"] }).quality_config, null);
   assert.equal(qualityConfigPath(), CODE_OS_QUALITY_CONFIG);
@@ -157,8 +157,8 @@ test("goals.json and process.json pass the docs check; a goal with near on the w
 
 // The maps self-test: a known-good file passes and a known-bad one fails on
 // every rule, each error naming its map and step, against the ids of
-// Git Crafter's own Quality page.
-test("every id process.json names resolves: on Git Crafter's Quality page, or written by the Process collector", () => {
+// Gitgamesh's own Quality page.
+test("every id process.json names resolves: on Gitgamesh's Quality page, or written by the Process collector", () => {
   const { ids } = qualityDefs(ROOT, CODE_OS_QUALITY_CONFIG);
   assert.ok(ids?.size > 50, "the Quality page's ids were read");
   const dead = [...namedIds(readJson("process.json"))].filter((id) => !ids.has(id) && !(id in LABELS));
@@ -271,7 +271,7 @@ test("the library: every map has its ideal and dated sources, at most MAX_STEPS 
   const measured = new Set(library.measure.steps.map((s) => s.metric));
   assert.deepEqual(library.score.steps.map((s) => s.metric).filter((id) => measured.has(id)), [], "Score shows how a page is scored, so it reads no metric Measure reads");
   assert.deepEqual(checkLibrary(library, templateIds(), templateKinds()), [], "a template metric a step names was removed, or a map lost a kind: ask the orchestrator before dropping it");
-  // Git Crafter's own maps too, Spend and each override included: the library check never sees them.
+  // Gitgamesh's own maps too, Spend and each override included: the library check never sees them.
   const own = readDocsFrom(ROOT, { goals: "goals.json", process: "process.json", maps: "maps.json" }).maps.maps;
   assert.deepEqual(own.filter((m) => missingKinds(m.steps, templateKinds()).length).map((m) => m.id), [], "each map scores quality, speed and consumption (pages/maps/README.md)");
   assert.deepEqual(own.filter((m) => m.steps.some((s) => !s.actor)).map((m) => m.id), [], "every shown step has an actor, so every map is drawn as lanes");
@@ -320,7 +320,7 @@ test("a repo with only library maps and template defaults, web on for the deploy
   }
 });
 
-test("Git Crafter's maps use thirteen library maps, and its own Quality run reads every step's metric (#330)", (t) => {
+test("Gitgamesh's maps use thirteen library maps, and its own Quality run reads every step's metric (#330)", (t) => {
   // This repo tracks no Mac's run (.gitignore), so only a local checkout holds it.
   if (!existsSync(join(ROOT, "data/quality/local.json"))) return t.skip("no data/quality/local.json in this tree");
   const maps = readJson("maps.json").maps;
