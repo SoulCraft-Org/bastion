@@ -1,9 +1,9 @@
-# Git Crafter pages: a repo's own Process page and Quality, Speed and
+# Gitgamesh pages: a repo's own Process page and Quality, Speed and
 # Consumption page, built in the repo's CI from its own config and its own
-# data, with Git Crafter's code at the pinned commit. Nothing is copied into the
+# data, with Gitgamesh's code at the pinned commit. Nothing is copied into the
 # repo.
 #
-#   - uses: SoulCraft-Org/git-crafter/actions/pages@<full sha> # v7.0.0
+#   - uses: SoulCraft-Org/gitgamesh/actions/pages@<full sha> # v7.0.0
 #     with:
 #       pages: process quality
 #       config: quality/process/config.json
@@ -38,7 +38,7 @@
 # (pages/build.mjs PAGE_DEFAULTS: out, pages, tabs, heading, nav,
 # quality_config). docs.maps names the repo's own process maps, one per
 # category it needs, each step scored by one metric on its Quality page;
-# Git Crafter maps.json is the example, and a repo that names none shows none.
+# Gitgamesh maps.json is the example, and a repo that names none shows none.
 # A map, a Process tab (process.json ideals) and a goals.json outcome may
 # open with an ideal state: ideal and sources, as a Quality ideals file.
 # The repo reads its own numbers by default: own_repo is its first repo, and
@@ -51,7 +51,7 @@
 # own collectors, folders, link. Paths are relative to the repo root.
 #
 # Needs: the repo checked out, Node 22 or later, npm, and gh, which
-# GitHub-hosted runners ship. Every run installs Git Crafter's four packages
+# GitHub-hosted runners ship. Every run installs Gitgamesh's four packages
 # (package-lock.json: typescript, yaml, axe-core for a repo with none of its
 # own, and playwright-core, which drives the runner's Chrome when the repo has
 # no playwright of its own) inside the
@@ -70,7 +70,7 @@
 # OpenRouter usage keys a pack's collectors read with (#836), as HF_TOKEN and
 # OPENROUTER_API_KEY in the Quality collect step's environment alone. Empty,
 # the default, leaves those reads not measured in CI.
-name: Git Crafter pages
+name: Gitgamesh pages
 description: Build a repo's Process page and Quality, Speed and Consumption page from its own config and its own data.
 inputs:
   pages:
@@ -132,7 +132,7 @@ runs:
 
     # Every picked page, in every mode: the Process page's build reads the Quality page's definitions to check and
     # rate each map step, and its collect half imports yaml through quality/config.mjs and quality/score.mjs (#650).
-    - name: Install Git Crafter's packages
+    - name: Install Gitgamesh's packages
       shell: bash
       run: npm ci --prefix "$GITHUB_ACTION_PATH/../.." --ignore-scripts --no-audit --no-fund --loglevel=error
 
