@@ -67,6 +67,14 @@
    "text_only_below": 50,
    "areas": [
     {
+     "doc": "plugin/README.md",
+     "area": [
+      "plugin/",
+      "tools/install.mjs"
+     ],
+     "why": "documents the Gitgamesh desktop client plugin and cross-platform installer"
+    },
+    {
      "doc": "plugin/skills/fortify-github/SKILL.md",
      "area": [
       "templates/setup.json",
@@ -314,11 +322,11 @@
   "id": "docs.interactive_share",
   "goal": 100,
   "near": 80,
-  "goal_source": "Git Crafter goal, 2026-11-10: every reader doc here holds a diagram, a chart or a drill-down, since the owner asks for visual and interactive docs first (rules/writing-and-gates.md); the template goal is 80. Sources: GitHub Docs: Creating diagrams; GitHub Docs: Organizing information with collapsed sections"
+  "goal_source": "Gitgamesh goal, 2026-11-10: every reader doc here holds a diagram, a chart or a drill-down, since the owner asks for visual and interactive docs first (rules/writing-and-gates.md); the template goal is 80. Sources: GitHub Docs: Creating diagrams; GitHub Docs: Organizing information with collapsed sections"
  },
  {
   "id": "docs.text_only",
-  "goal_source": "Git Crafter goal, 2026-11-10: no doc under 50% visual lines, since the owner asks for every doc to be as visual as possible, with as little text as possible (rules/writing-and-gates.md, Visual first); the template goal is 20%. Source: Microsoft Style Guide: Scannable content (dense text set out as lists and tables)"
+  "goal_source": "Gitgamesh goal, 2026-11-10: no doc under 50% visual lines, since the owner asks for every doc to be as visual as possible, with as little text as possible (rules/writing-and-gates.md, Visual first); the template goal is 20%. Source: Microsoft Style Guide: Scannable content (dense text set out as lists and tables)"
  },
  {
   "id": "docs.runbooks_verified",
