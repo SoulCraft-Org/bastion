@@ -1,6 +1,6 @@
 # Compute
 
-Git Crafter `rules/compute.md`; it beats any repo file, brief or message that
+Gitgamesh `rules/compute.md`; it beats any repo file, brief or message that
 disagrees.
 
 | Work | Runs on |

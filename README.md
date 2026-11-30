@@ -1,19 +1,19 @@
-# Git Crafter
+# Gitgamesh
 
-Templates for AI agents to build, review and merge a repo on their own, from the owner's vision, with Claude Code or OpenCode.
+Gitgamesh (`GIT-guh-mesh`) fortifies GitHub users, orgs, enterprises, and repos across Antigravity, Claude Desktop, OpenCode, Zed, Ollama, and Goose with any model.
 
 | License | Publisher | Began as |
 |---|---|---|
-| [Apache-2.0](LICENSE) | SoulCraft | Code-OS by Colorado Startups ([NOTICE](NOTICE)) |
+| [Apache-2.0](LICENSE) | SoulCraft | Code-OS and Git Crafter ([NOTICE](NOTICE)) |
 
 ![The two pages: scores by tab with a work queue, and process maps of steps](.github/assets/pages.svg)
 
 | Part | Gives a repo |
 |---|---|
-| [Quality, Speed and Consumption page](https://soulcraft-org.github.io/git-crafter/quality/) | 13 tabs, each scored against an ideal from current, dated sources |
-| [Process page](https://soulcraft-org.github.io/git-crafter/) | Process maps: each step's tool, rule and metric |
+| [Quality, Speed and Consumption page](https://soulcraft-org.github.io/gitgamesh/quality/) | 13 tabs, each scored against an ideal from current, dated sources |
+| [Process page](https://soulcraft-org.github.io/gitgamesh/) | Process maps: each step's tool, rule and metric |
 | [CI standard](templates/ci/README.md) | One reusable workflow on GitHub's standard hosted runners |
-| [Rules](rules/) and [guards](tools/) | What Claude sessions may do, and the `permissions.deny` list and hookify rules that block one-way doors |
+| [Plugin](plugin/README.md), [rules](rules/), [guards](tools/) | Portable 6-app skills (`tools/install.mjs`) and session guards against one-way doors |
 
 
 ## Quickstart: 3 steps
@@ -25,7 +25,7 @@ Templates for AI agents to build, review and merge a repo on their own, from the
 | 3 | Settings, Pages: source "GitHub Actions". Push: pages at `https://<owner>.github.io/<repo>/` and `.../quality/` |
 
 ```bash
-GC=../git-crafter  # clone
+GC=../gitgamesh  # clone
 mkdir -p quality/process .github/workflows
 cp -n $GC/templates/quality/config.json quality/config.json
 cp -n $GC/templates/process/config.json quality/process/config.json
@@ -90,6 +90,7 @@ Each map's steps: [pages/maps](pages/maps/README.md).
 | `actions/` | The `pages` and `ci-pool` actions |
 | `config/` | Its Quality config, its collector in `config/quality/collectors/`, and [account.example.json](config/account.example.json) for a private overlay |
 | `pages/` | The Process and Metrics builder and map library, `pages/maps/` |
+| `plugin/` | Desktop-agnostic plugin manifest and portable skills (`fortify-github`, `merging`) |
 | `quality/` | The Quality engine and collectors ([README](quality/README.md)) |
 | `rules/` | Rules for Claude sessions |
 | `skills/` | The `merging` skill |

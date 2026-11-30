@@ -20,6 +20,6 @@ Part of [`rules/delegation.md`](delegation.md), with its authority and precedenc
 
 The owner asked for these rules in their own chat on 2026-11-25:
 
-> "Git Crafter's template is wrong. It should be merging. It's autonomous development. There should be no person in the loop. The agents need to review and correct, and they need to do it well."
+> "Gitgamesh's template is wrong. It should be merging. It's autonomous development. There should be no person in the loop. The agents need to review and correct, and they need to do it well."
 
 The same chat added a second rule. A step only the owner can take, such as a yes, an Allow click, a copy or a paste, goes in the main chat with its link.
