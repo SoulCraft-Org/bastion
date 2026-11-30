@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // collect_org.mjs: reads every repo in the org with `gh api` and writes
-// data/org.json, the data both Git Crafter pages draw from, plus a slim snapshot
+// data/org.json, the data both Gitgamesh pages draw from, plus a slim snapshot
 // in data/history/<date>.json for the trend lines.
 //
 //   node tools/collect_org.mjs             read, then write both files
@@ -122,8 +122,8 @@ export function finishCollect(api, { gh = ghClient(), scope = SCOPE, root = ROOT
   const base = { calls: gh.calls, graphql: gh.graphqlCalls };
   const q = readQuality(root, scope, gh, errors);
   const { site } = q;
-  // A site entry under an id Git Crafter reads itself (pr.*, ci.pass_rate) never
-  // replaces Git Crafter's own reading.
+  // A site entry under an id Gitgamesh reads itself (pr.*, ci.pass_rate) never
+  // replaces Gitgamesh's own reading.
   if (site) Object.assign(metrics, siteMetrics(site, referencedIds(docs), scope.site.repo), ownTokens(site, scope.own_repo), api.metrics);
   Object.assign(metrics, ownStepMetrics(docs, scope, q));
   const pipelines = withSiteFlow({ ...api.pipelines }, metrics, scope.site.repo);
@@ -159,7 +159,7 @@ function snapshot(data) {
 }
 
 // --config FILE: a repo's scope (SCOPE's keys), paths relative to the folder
-// the run starts in. Without it, Git Crafter's own run from the Git Crafter root.
+// the run starts in. Without it, Gitgamesh's own run from the Gitgamesh root.
 // --phase all (the default) runs both halves; api writes the API half to
 // --api FILE (default: the data path as .api.json); site reads that file,
 // adds the site's half, and writes the data.

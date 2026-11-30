@@ -40,7 +40,7 @@ function holds(cond, event, ref = "refs/heads/main") {
 test("the Process page builds first, then again after the Quality step", () => {
   const first = named("Build both pages");
   assert.match(steps[first].run, /node pages\/build\.mjs/, "the first build stays");
-  const quality = named("Git Crafter's own Quality, Speed and Consumption page");
+  const quality = named("Gitgamesh's own Quality, Speed and Consumption page");
   const replayed = named("Quality page from main's scored run, no collector changed");
   const again = named("Build the Process page again from this run");
   assert.ok(first < replayed && replayed < quality && quality < again, "the second build follows both Quality steps");
