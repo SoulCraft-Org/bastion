@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """comfy_guard.py: a PreToolUse hook that holds the Comfy Cloud spend stops.
 
-Canonical source: Git Crafter tools/comfy_guard.py. The installed copy lives at
-~/.claude/code-os/comfy_guard.py. If the two disagree, Git Crafter wins. Fix the
+Canonical source: Gitgamesh tools/comfy_guard.py. The installed copy lives at
+~/.claude/code-os/comfy_guard.py. If the two disagree, Gitgamesh wins. Fix the
 copy with `claude_os_sync.py apply user-claude --yes`. The rule it holds is
 rules/comfy.md; this file decides nothing that rule does not say.
 
 Fires or waits. This hook fires only once ~/.claude/settings.json wires it
-as a PreToolUse hook. Git Crafter installs the file and does not wire it, so
+as a PreToolUse hook. Gitgamesh installs the file and does not wire it, so
 until someone adds the entry, nothing calls it. The entry reads:
 
   {"matcher": "mcp__(plugin_comfy-cloud_comfy-cloud|claude_ai_Comfy_Cloud_MCP|Comfy_Cloud_MCP)__(submit_workflow|run_template|run_saved_workflow|submit_batch)",
@@ -40,7 +40,7 @@ no output and no guard call.
 The guard runs first, so a paused lane denies even a call the owner would
 confirm: the stop covers every run.
 
-Failure policy. Fails closed, unlike the other Git Crafter guards. The rule in
+Failure policy. Fails closed, unlike the other Gitgamesh guards. The rule in
 rules/gates.md is to fail open on infrastructure. This is a money stop, and
 its rule is to go only on exit 1 (rules/comfy.md). Input that is not a
 JSON object, a tool_input that is not an object, and any exception inside
@@ -234,11 +234,11 @@ def run_self_test():
     """Run tools/tests/test_comfy_guard.py against this module. Exit 2 with a pointer when it is absent.
 
     The installed copy in ~/.claude/code-os has no tests folder; the self-test
-    runs from a Git Crafter checkout.
+    runs from a Gitgamesh checkout.
     """
     tests = os.path.join(os.path.dirname(os.path.realpath(__file__)), "tests")
     if not os.path.isfile(os.path.join(tests, "test_comfy_guard.py")):
-        sys.stderr.write("comfy_guard: no self-test at %s; run it from a Git Crafter checkout: "
+        sys.stderr.write("comfy_guard: no self-test at %s; run it from a Gitgamesh checkout: "
                          "python3 -I tools/comfy_guard.py --self-test\n" % tests)
         return 2
     sys.path.append(tests)

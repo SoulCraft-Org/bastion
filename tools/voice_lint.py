@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """voice_lint.py: the generic half of a prose voice check.
 
-Canonical source: SoulCraft-Org/git-crafter tools/voice_lint.py. Each repo
+Canonical source: SoulCraft-Org/gitgamesh tools/voice_lint.py. Each repo
 vendors a copy whose first lines name that path and the commit SHA. The
 copy is the one definition behind every call site:
 

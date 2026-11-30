@@ -70,10 +70,10 @@ function alertsOf(gh, scope, repos, errors, readAt) {
   return { "security.critical_high_open": notMeasured(`could not read Dependabot alerts: ${errors.at(-1)}`, alertsSrc) };
 }
 
-// Git Crafter's own public-readiness count, or why it could not be read.
+// Gitgamesh's own public-readiness count, or why it could not be read.
 function publicOf(errors, readAt) {
   if (!ORG_CONFIG) return { "public.private_refs": notMeasured("no org config (config/*.json with an org) in this checkout", PUBLIC_SRC) };
-  const tracked = attempt("Git Crafter files", () => readTracked(ROOT), errors);
+  const tracked = attempt("Gitgamesh files", () => readTracked(ROOT), errors);
   const orgConfig = tracked && attempt(ORG_CONFIG, () => JSON.parse(readFileSync(join(ROOT, ORG_CONFIG), "utf8")), errors);
   if (orgConfig) return publicMetrics({ files: tracked, config: orgConfig, readAt });
   return { "public.private_refs": notMeasured(`could not read ${errors.at(-1)}`, PUBLIC_SRC) };

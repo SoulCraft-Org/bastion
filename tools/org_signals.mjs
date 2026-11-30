@@ -102,7 +102,7 @@ export function alertMetrics({ repos, alerts, readAt, source = `gh api orgs/${OR
 
 // ---- Public readiness ---------------------------------------------------------
 
-// Git Crafter goes public with its org settings kept apart (owner, 2026-11-03).
+// Gitgamesh goes public with its org settings kept apart (owner, 2026-11-03).
 // The org config lists the names that belong to the org. Each one left in a
 // tracked file outside config/ and data/, and each /Users/<name> path whose
 // name starts with a letter and is not a placeholder, is one private reference.

@@ -7,7 +7,7 @@
 // the same job for repos without one. It reads only the few keys a pipeline
 // needs (name, on, jobs with runs-on, needs, uses, if and step names), line by
 // line, because the site's builder parses with the yaml package, which
-// Git Crafter does not install.
+// Gitgamesh does not install.
 
 const indentOf = (line) => line.length - line.trimStart().length;
 const unquote = (s) => String(s ?? "").trim().replace(/^(["'])(.*)\1$/, "$2");
@@ -274,7 +274,7 @@ export function workflowStats(runs) {
 
 /**
  * A repo's pipeline: its hooks, one node per workflow and trigger, and the
- * pinned review and merge every Git Crafter repo shares; and apart, the
+ * pinned review and merge every Gitgamesh repo shares; and apart, the
  * workflows that run only on demand, on a schedule or on a comment, which are
  * not on the path to deploy. files: { workflows: [{ name, text }], hooks:
  * [{ name, text }] }; stats: workflowStats().
@@ -290,7 +290,7 @@ export function repoFlow(files, stats) {
     const wf = readWorkflow(f.text);
     for (const e of flowEvents(wf)) (STAGE_OF[e] ? detail : apart).push(flowNode(f, wf, e, stats));
   }
-  detail.push({ label: "Pinned review and merge", value: null, unit: "minutes", stage: "review", kind: "manual", runs: "The merging session (a thread for its own PR) reviews the head SHA, pins a review to it, and merges with gh pr merge --match-head-commit and that literal SHA", file: "Git Crafter rules/delegation.md", pass_rate: null });
+  detail.push({ label: "Pinned review and merge", value: null, unit: "minutes", stage: "review", kind: "manual", runs: "The merging session (a thread for its own PR) reviews the head SHA, pins a review to it, and merges with gh pr merge --match-head-commit and that literal SHA", file: "Gitgamesh rules/delegation.md", pass_rate: null });
   return { detail, apart };
 }
 
@@ -323,7 +323,7 @@ function flowNode(f, wf, e, stats) {
 // name or file, its jobs' ids and names, and their step names, so a suite in
 // a workflow named "CI" is found too.
 export const TEST_PATTERN = /test|e2e|verify|lint/i;
-// A job that calls Git Crafter's CI standard runs the repo's tests there (templates/ci/ci.yml: short and standard).
+// A job that calls Gitgamesh's CI standard runs the repo's tests there (templates/ci/ci.yml: short and standard).
 const CI_STANDARD = /\/\.github\/workflows\/ci-standard\.ya?ml@/;
 const SETUP_STEP = /^(set up|setup|install|checkout|cache|upload|download|restore|save)\b/i;
 const stepsText = (steps) => (steps.length ? `${steps.slice(0, 4).join("; ")}${steps.length > 4 ? `; ${steps.length - 4} more` : ""}` : "");
