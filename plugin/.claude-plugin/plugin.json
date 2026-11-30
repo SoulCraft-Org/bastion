@@ -1,0 +1,16 @@
+{
+  "name": "gitgamesh",
+  "displayName": "Gitgamesh",
+  "version": "7.2.0",
+  "description": "Gitgamesh: fortify GitHub users, orgs, enterprises, and repos with free API automation, $0 metered stops, Quality/Speed/Consumption pages, and Process maps.",
+  "author": {
+    "name": "SoulCraft-Org",
+    "url": "https://github.com/SoulCraft-Org"
+  },
+  "homepage": "https://github.com/SoulCraft-Org/gitgamesh",
+  "repository": "https://github.com/SoulCraft-Org/gitgamesh",
+  "documentationUrl": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/SUPPORT.md",
+  "license": "Apache-2.0",
+  "keywords": ["github", "ci-cd", "quality-metrics", "process-maps", "ai-agents"]
+}
