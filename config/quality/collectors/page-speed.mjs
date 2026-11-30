@@ -1,4 +1,4 @@
-// Git Crafter's own Speed metric on the Code tab that reads in CI: how long the
+// Gitgamesh's own Speed metric on the Code tab that reads in CI: how long the
 // engine takes to collect and build this repo's Quality page on a push to
 // main. That step is the template's code at work, the same run every
 // adopting repo waits on, so it times the engine where it runs.
@@ -12,6 +12,8 @@ import { GhError, ghClient, repoOf } from "../../../quality/collectors/lib/index
 
 export const area = "page-speed";
 const ID = "engine.page_seconds";
+const DEFAULT_STEP = "Gitgamesh's own Quality, Speed and Consumption page";
+const LEGACY_STEP = "Git Crafter's own Quality, Speed and Consumption page";
 
 // A could_not_check entry with its reason and source.
 const unknown = (reason, source) => ({ [ID]: { could_not_check: reason, source } });
@@ -27,7 +29,7 @@ export function settingsOf(params = {}) {
   return {
     workflow: params.workflow || "pages.yml",
     job: params.job || "build",
-    step: params.step || "Git Crafter's own Quality, Speed and Consumption page",
+    step: params.step || DEFAULT_STEP,
     branch: params.branch || "main",
     runs: Number(params.runs) > 0 ? Number(params.runs) : 5,
   };
@@ -36,7 +38,8 @@ export function settingsOf(params = {}) {
 // One run's detail row: the step's seconds, or null when the run has no such step or it never finished.
 async function stepRow(gh, slug, run, { job, step }) {
   const jobs = (await gh.rest(`repos/${slug}/actions/runs/${run.id}/jobs?per_page=100`))?.jobs ?? [];
-  const found = jobs.find((j) => j.name === job)?.steps?.find((s) => s.name === step);
+  const steps = jobs.find((j) => j.name === job)?.steps ?? [];
+  const found = steps.find((s) => s.name === step || (step === DEFAULT_STEP && s.name === LEGACY_STEP));
   const took = seconds(found?.started_at, found?.completed_at);
   return took === null ? null : { label: `${String(run.created_at).slice(0, 16)}Z ${String(run.head_sha).slice(0, 7)}`, value: took, unit: "s" };
 }
