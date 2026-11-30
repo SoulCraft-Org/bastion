@@ -1,10 +1,10 @@
-# Git Crafter
+# Bastion (SoulCraft Building)
 
-Templates for AI agents to build, review and merge a repo on their own, from the owner's vision, with Claude Code or OpenCode.
+> Merge bastion for [**SoulCraft**](https://soulcraft.computer/): GitHub CI gates, Quality/Speed/Consumption pages, process maps, and pinned-SHA merges (`Apache-2.0`).
 
-| License | Publisher | Began as |
+| License | Ecosystem | Powers Building |
 |---|---|---|
-| [Apache-2.0](LICENSE) | SoulCraft | Code-OS by Colorado Startups ([NOTICE](NOTICE)) |
+| [Apache-2.0](LICENSE) | [SoulCraft](https://soulcraft.computer/) (`SoulCraft-Org`) | **Bastion** alongside [tekton](https://github.com/SoulCraft-Org/tekton), [lighthouse](https://github.com/SoulCraft-Org/lighthouse), [pylon](https://github.com/SoulCraft-Org/pylon), [spire](https://github.com/SoulCraft-Org/spire), and [aurelius](https://github.com/SoulCraft-Org/aurelius) |
 
 ![The two pages: scores by tab with a work queue, and process maps of steps](.github/assets/pages.svg)
 
