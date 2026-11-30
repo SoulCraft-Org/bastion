@@ -1,5 +1,5 @@
 // The v7.0.0 tab re-map loses no metric silently: every id at v6.0.0, the
-// template's and Git Crafter's own page's, has a row in ledger/tab-remap.json
+// template's and Gitgamesh's own page's, has a row in ledger/tab-remap.json
 // with its old tab, its new home and a status, and the targets agree.
 // Run with: node --test quality/ledger.test.mjs
 import assert from "node:assert/strict";
@@ -50,7 +50,7 @@ test("every template id at v6.0.0, and every new one, has its row, and the targe
   for (const r of LEDGER.template) assert.ok(TABS.some(([t]) => t === r.to) || r.to.startsWith("pack ") || r.status === "dropped", `${r.to}: no such tab`);
 });
 
-test("every id Git Crafter's own page scored at v6.0.0 has a home or a recorded drop", () => {
+test("every id Gitgamesh's own page scored at v6.0.0 has a home or a recorded drop", () => {
   const before = was("own");
   assert.equal(before.size, 156, "the snapshot holds the 156 ids the page scored at v6.0.0");
   const config = loadConfig({ root: new URL("..", import.meta.url).pathname, file: "config/quality.json", env: {} });

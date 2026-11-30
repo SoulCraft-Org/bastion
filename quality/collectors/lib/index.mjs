@@ -1,6 +1,6 @@
 // The engine's helpers a collector may use, the one door between a collector
 // and the engine: collect.mjs passes this module to each collect() as `lib`,
-// so a pack's collector imports no engine file. Git Crafter's own collectors
+// so a pack's collector imports no engine file. Gitgamesh's own collectors
 // may import it by path; seam.test.mjs checks none reaches past it.
 export { redact, redactText } from './redact.mjs';
 export { managedClaudeMd, ownRepo, PROJECTS_DIR, projectMatch, remoteRepo, resolvePath } from './paths.mjs';

@@ -1,4 +1,4 @@
-// A repo's Quality page settings, read from its config file. Git Crafter holds
+// A repo's Quality page settings, read from its config file. Gitgamesh holds
 // the engine, the collectors and the template's targets; a repo holds only
 // this file and what it measures that the template does not. Every key is
 // optional and every path is relative to the repo root.

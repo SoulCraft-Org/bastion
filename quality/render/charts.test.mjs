@@ -274,7 +274,7 @@ test("worstGaps: near and missing rows, furthest from goal first, at most five",
   assert.deepEqual(worstGaps(rows, 10).map((x) => x.def.id).at(-1), "b");
 });
 
-// Git Crafter issue #146: a metric redefined keeps its id; older reads are not
+// Gitgamesh issue #146: a metric redefined keeps its id; older reads are not
 // charted against the new definition.
 test("historyFor: only reads in the unit the metric has now, and none dated before its defined day", () => {
   const def = { id: "m", unit: "s" };
