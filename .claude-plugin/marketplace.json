@@ -1,0 +1,17 @@
+{
+  "name": "gitgamesh",
+  "description": "Gitgamesh: fortify GitHub users, orgs, enterprises, and repos across desktop AI coding clients.",
+  "owner": {
+    "name": "SoulCraft-Org",
+    "url": "https://github.com/SoulCraft-Org"
+  },
+  "plugins": [
+    {
+      "name": "gitgamesh",
+      "source": "./plugin",
+      "description": "Autonomous GitHub fortification, Quality, Speed and Consumption scorecards, Process maps, and pinned CI checks across 6 desktop AI clients.",
+      "category": "development",
+      "license": "Apache-2.0"
+    }
+  ]
+}
