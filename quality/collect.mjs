@@ -2,12 +2,12 @@
 // Runs every collector, the template's and the repo's own, against the repo
 // in the current folder and writes what they read.
 //
-//   node <git-crafter>/quality/collect.mjs [--config FILE]           CI: writes <data>/latest.json
-//   node <git-crafter>/quality/collect.mjs [--config FILE] --local   a session on a
+//   node <gitgamesh>/quality/collect.mjs [--config FILE]           CI: writes <data>/latest.json
+//   node <gitgamesh>/quality/collect.mjs [--config FILE] --local   a session on a
 //       maintainer's machine: writes <data>/local.json and <history>/<date>.json
-//   node <git-crafter>/quality/collect.mjs [--config FILE] --out RUN    CI, the run
+//   node <gitgamesh>/quality/collect.mjs [--config FILE] --out RUN    CI, the run
 //       to RUN only (actions/pages mode collect uploads it)
-//   node <git-crafter>/quality/collect.mjs [--config FILE] --from RUN   no collector:
+//   node <gitgamesh>/quality/collect.mjs [--config FILE] --from RUN   no collector:
 //       RUN, a CI run another job wrote, becomes <data>/latest.json (mode render)
 //   --only NAME   runs one collector (NAME.mjs) alone; a --local run merges
 //       its metrics into <data>/local.json and skips the quota check
@@ -24,7 +24,7 @@
 // on the login shares that quota, so a run that empties it stalls them all.
 //
 // FILE is the repo's config (config.mjs), default quality/config.json when
-// the repo has one. A collector is any *.mjs in Git Crafter's quality/collectors/,
+// the repo has one. A collector is any *.mjs in Gitgamesh's quality/collectors/,
 // a pack's collectors folder (packs.mjs) or the repo's, or one subfolder down, that exports
 // collect(); helpers and
 // *.test.mjs are skipped. The contract is in quality/collectors/README.md. A collector
@@ -60,7 +60,7 @@ function headCommit(root) {
   }
 }
 
-// Collectors at once. Git Crafter's own collectors took 250 s in all (pages.yml
+// Collectors at once. Gitgamesh's own collectors took 250 s in all (pages.yml
 // run 43110227533, 2026-11-11), so four at once could never finish under
 // 62 s, and the slowest, tools.mjs at 40 s, waited 45 s for a slot because it
 // is last in folder order. Eight start every slow one in the first seconds.
@@ -311,7 +311,7 @@ async function main() {
     owner: config.owner,
     sample: args.sample,
     reserve: reserveShort(before, reserveFloor(loaded.params)),
-    label: (dir, file) => (`${dir}/`.startsWith(`${resolve(QUALITY, "collectors")}/`) ? `git-crafter quality/${relative(QUALITY, join(dir, file))}` : `${relative(root, dir)}/${file}`),
+    label: (dir, file) => (`${dir}/`.startsWith(`${resolve(QUALITY, "collectors")}/`) ? `gitgamesh quality/${relative(QUALITY, join(dir, file))}` : `${relative(root, dir)}/${file}`),
   }));
   if (ran.length === 0) console.log("no collectors yet; writing an empty run so the page still builds");
   if (process.env.GITHUB_ACTIONS === "true" && ran.length) console.log(`::notice title=Collector seconds::${annotation(slowestLine(seconds, (Date.now() - started) / 1000))}`);

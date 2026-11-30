@@ -634,7 +634,7 @@ test('lint missing, exiting 3 or checking nothing: could not check, never 0', as
   cnc(none, 'docs.lint_warn');
 });
 
-test("Git Crafter's voice_lint.py is a content lint docs.lint_warn reads: its last line is the summary", async () => {
+test("Gitgamesh's voice_lint.py is a content lint docs.lint_warn reads: its last line is the summary", async () => {
   const dir = copyFixture({ withGit: false, stub: null });
   fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
   fs.copyFileSync(path.join(repo, 'tools/voice_lint.py'), path.join(dir, 'tools/voice_lint.py'));
@@ -648,7 +648,7 @@ test("Git Crafter's voice_lint.py is a content lint docs.lint_warn reads: its la
   assert.deepEqual(r['docs.lint_warn'].detail.slice(0, 2), [
     { label: 'docs checked', value: Number(checked), unit: 'docs' }, { label: 'docs outside lint scope', value: 0, unit: 'docs' },
   ]);
-  // Git Crafter's own override names it, so its Documentation tab reads its lint.
+  // Gitgamesh's own override names it, so its Documentation tab reads its lint.
   const own_override = JSON.parse(fs.readFileSync(path.join(repo, 'config/quality/targets/docs.json'), 'utf8'));
   const lint = Object.assign({}, ...own_override.map((t) => t.params ?? {})).lint;
   assert.equal(lint.script, 'tools/voice_lint.py');
@@ -772,11 +772,11 @@ test('targets/docs.json: the default doc set is every markdown file, less vendor
   assert.equal(PARAMS.lint, undefined, 'the template names no content lint');
   for (const { glob, why } of PARAMS.doc_set_left_out) {
     assert.ok(why && why.length <= 120, `${glob}: why`);
-    assert.ok(expandGlobs(repo, [glob], skipOf(PARAMS)).length > 0, `${glob} matches no file in Git Crafter; drop it`);
+    assert.ok(expandGlobs(repo, [glob], skipOf(PARAMS)).length > 0, `${glob} matches no file in Gitgamesh; drop it`);
   }
 });
 
-test('targets/docs.json: every doc in Git Crafter maps to an area that exists', () => {
+test('targets/docs.json: every doc in Gitgamesh maps to an area that exists', () => {
   const docs = expandGlobs(repo, [...PARAMS.doc_set, ...PARAMS.doc_set_left_out.map((l) => `!${l.glob}`)], skipOf(PARAMS));
   assert.ok(docs.length > 0);
   assert.ok(!docs.some((d) => d.startsWith('quality/fixtures/')), 'fixtures are test data, not docs');
@@ -787,7 +787,7 @@ test('targets/docs.json: every doc in Git Crafter maps to an area that exists', 
   }
 });
 
-test('Git Crafter itself, on the template defaults: every metric is a number or a could_not_check reason', async () => {
+test('Gitgamesh itself, on the template defaults: every metric is a number or a could_not_check reason', async () => {
   const r = await collectDocs({ root: repo, mode: 'local' });
   assert.deepEqual(Object.keys(r).sort(), [...IDS].sort());
   for (const id of IDS) {

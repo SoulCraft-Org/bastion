@@ -20,7 +20,7 @@ flowchart LR
 | Basis | A state read now, the latest event, or the last N events where new work replaces old within hours; never a calendar window or projection. `source` says which, with N and why |
 | Stale input | A metric read from a build output older than its source is not measured |
 | Failure | Throwing or failing to import marks every metric in its targets file `could_not_check` |
-| Packages | `yaml` and `typescript`, from Git Crafter's root `package.json`; a repo's own collector's, from the repo |
+| Packages | `yaml` and `typescript`, from Gitgamesh's root `package.json`; a repo's own collector's, from the repo |
 | Layout | `collectors/<collector>/`, one code area each; `collectors/lib/`, the engine's one door. `collect.mjs` runs any `*.mjs` exporting `collect()`, at the top or one subfolder down |
 | Test | `collectors/<collector>/<area>.test.mjs` under `node --test`, fixtures in `fixtures/<area>/`: a good fixture and a missing input |
 
@@ -28,7 +28,7 @@ flowchart LR
 
 | Argument | Is |
 | --- | --- |
-| `root` | the repo measured, absolute. Never Git Crafter's checkout: resolve nothing in the repo from `import.meta.url` |
+| `root` | the repo measured, absolute. Never Gitgamesh's checkout: resolve nothing in the repo from `import.meta.url` |
 | `mode` | `ci` or `local` |
 | `level`, `owner` | the config's: a level its `scope` names, and the account measured |
 | `data` | the repo's data folder (config `data`), absolute, for files a session writes |

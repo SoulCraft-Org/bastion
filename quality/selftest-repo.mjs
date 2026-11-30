@@ -73,7 +73,7 @@ check("ideal files: a summary and dated https sources, no other key; a tab gap i
   assert.throws(() => loadTargets(writeTargets([noGoal])), /goal and near must be numbers/);
 });
 
-// What a run file holds, and how an older one reads (Git Crafter issue #115).
+// What a run file holds, and how an older one reads (Gitgamesh issue #115).
 check("a run file holds only current ids, each blank with its reason; an older file builds clean", async () => {
   const { base, template, root } = seedRepo();
   try {
@@ -87,7 +87,7 @@ check("a run file holds only current ids, each blank with its reason; an older f
     got.metrics["s.fast"] = { value: 40, could_not_check: "", source: "seed" };
     const run = runRecord({ metrics: got.metrics, ran: got.ran, mode: "local", defs: loaded.defs, commit: "abc1234", now: new Date("2026-11-04T12:00:00Z") });
     assert.deepEqual(Object.keys(run.metrics), loaded.defs.map((d) => d.id), "one entry per current definition, in order");
-    // Each entry records its definition's unit (Git Crafter issue #146), so a
+    // Each entry records its definition's unit (Gitgamesh issue #146), so a
     // trend never charts reads in an old unit against the new one.
     for (const def of loaded.defs) assert.equal(run.metrics[def.id].unit, def.unit ?? "", `${def.id} was written without its unit`);
     for (const id of ["s.dropme", "s.echo", "s.cut"]) assert.ok(!(id in run.metrics), `${id} was written`);
