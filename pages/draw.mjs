@@ -1,4 +1,4 @@
-// Drawings only Git Crafter needs: the process trail (one per map) and the
+// Drawings only Gitgamesh needs: the process trail (one per map) and the
 // goal strip, plus their icons. Like quality/render/charts.mjs, which both pages share,
 // each takes numbers and labels and returns an SVG string; page.css and
 // site.css color them.
@@ -30,7 +30,7 @@ const SYMBOLS = {
   clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.75V8l2.25 1.5"/>',
 };
 
-// Every icon id the Git Crafter sprite draws.
+// Every icon id the Gitgamesh sprite draws.
 export const ICON_IDS = Object.keys(SYMBOLS);
 
 // Who does a step, by id: a map whose steps all name one is drawn as lanes (draw-lanes.mjs).
@@ -45,12 +45,12 @@ export const ACTORS = {
   github: "GitHub",
 };
 
-// The Git Crafter icon sprite: one hidden <svg> of <symbol id="c-<id>">, placed once per page.
+// The Gitgamesh icon sprite: one hidden <svg> of <symbol id="c-<id>">, placed once per page.
 export const COS_SPRITE = `<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">${Object.entries(SYMBOLS)
   .map(([id, body]) => `<symbol id="c-${id}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</symbol>`)
   .join("")}</svg>`;
 
-// One icon from the Git Crafter sprite, hidden from screen readers.
+// One icon from the Gitgamesh sprite, hidden from screen readers.
 export const cicon = (id, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="#c-${esc(id)}"/></svg>`;
 
 // ---- The process trail --------------------------------------------------

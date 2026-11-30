@@ -1,7 +1,7 @@
 name: pages
 
-# Git Crafter's pages for this repo (Git Crafter templates/ci/README.md): the Process page and the Quality, Speed and
-# Consumption page, built by Git Crafter's actions/pages from the two starter configs and published to GitHub Pages.
+# Gitgamesh's pages for this repo (Gitgamesh templates/ci/README.md): the Process page and the Quality, Speed and
+# Consumption page, built by Gitgamesh's actions/pages from the two starter configs and published to GitHub Pages.
 # Copy this file to .github/workflows/pages.yml. Keep the pin a full commit SHA with its version comment, such as # v7.0.0; Dependabot's
 # github-actions entry bumps it with ci.yml's. A pull request builds the pages and runs the docs.unmapped gate, so its
 # trigger lists the doc globs; only a push to main publishes.
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   runner:
     if: vars.CI_OVERFLOW_RUNNER != '' || (vars.CI_FREE_POOL != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
-    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    uses: SoulCraft-Org/gitgamesh/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
     permissions:
       actions: read
     with:
@@ -59,7 +59,7 @@ jobs:
         with:
           node-version: 26
 
-      - uses: SoulCraft-Org/git-crafter/actions/pages@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+      - uses: SoulCraft-Org/gitgamesh/actions/pages@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
         with:
           pages: process quality
           config: quality/process/config.json
