@@ -1,11 +1,11 @@
 name: ci-standard
 
-# The Git Crafter CI standard: one reusable workflow every repo calls (templates/ci/README.md). A public Git Crafter, or an
+# The Gitgamesh CI standard: one reusable workflow every repo calls (templates/ci/README.md). A public Gitgamesh, or an
 # org copy whose Actions access is "organization", is called with no token:
 #
 #   jobs:
 #     ci:
-#       uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@<full sha> # v4.0.0
+#       uses: SoulCraft-Org/gitgamesh/.github/workflows/ci-standard.yml@<full sha> # v4.0.0
 #       with:
 #         paths: |
 #           src/**
@@ -23,7 +23,7 @@ name: ci-standard
 # caller's commands; ci-ok is the one verdict, the check a ruleset requires (the caller's job id, then ci-ok).
 #
 # The checks are tools/ci_standard.py and the three modules it imports, ci_standard_yaml.py, ci_standard_actions.py
-# and ci_standard_rules.py, embedded below verbatim by `ci_standard.py embed --write`, because a called workflow cannot read private Git Crafter
+# and ci_standard_rules.py, embedded below verbatim by `ci_standard.py embed --write`, because a called workflow cannot read private Gitgamesh
 # files with the caller's token, and a ./ path here means the caller's repo. So every line that runs is at the
 # caller's pin, and no pull request in the caller can edit it. tools/verify.sh fails when any copy differs from its
 # file. The embed command and the self-test stay out of the workflow; there they exit 2.
@@ -100,23 +100,23 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/ci_standard.py" <<'CI_STANDARD_PY'
           #!/usr/bin/env python3
-          """ci_standard.py: the Git Crafter CI standard's checks, and whether a repo follows it.
+          """ci_standard.py: the Gitgamesh CI standard's checks, and whether a repo follows it.
 
-          The standard is one reusable workflow in Git Crafter, .github/workflows/ci-standard.yml (templates/ci/README.md). Each
-          repo calls it in about ten lines, pinned to a full Git Crafter commit SHA with a # v1 comment that Dependabot bumps.
+          The standard is one reusable workflow in Gitgamesh, .github/workflows/ci-standard.yml (templates/ci/README.md). Each
+          repo calls it in about ten lines, pinned to a full Gitgamesh commit SHA with a # v1 comment that Dependabot bumps.
           GitHub's pool only for now: ubuntu-slim for short jobs, ubuntu-latest for standard ones, and the org's $0 Actions
           budget with prevent_further_usage as the hard stop. Free tiers and included minutes only (owner, 2026-11-02).
 
           This file, ci_standard_yaml.py (the parser), ci_standard_rules.py (the rules) and ci_standard_actions.py (the pinned
           rule) are the one definition. `embed` writes the four, verbatim, into the workflow's run block, so a caller's run uses the copies at the caller's pin: a
-          called workflow cannot read private Git Crafter files with the caller's token, and a pull request in the caller cannot
+          called workflow cannot read private Gitgamesh files with the caller's token, and a pull request in the caller cannot
           edit them. tools/verify.sh runs `embed` to prove the copies are current. Actions evaluates an expression anywhere in a
           workflow, so these sources never spell one (EXPR). The embed command (ci_standard_embed.py) and the self-test
           (tests/test_ci_standard.py) stay outside the workflow; there both exit 2 with a pointer.
 
               ci_standard.py check [--repo DIR] [--json] [--behind]
                   every workflow in DIR/.github/workflows; --behind also asks gh how many commits the pin is behind
-                  Git Crafter main
+                  Gitgamesh main
               ci_standard.py changes --paths=LINES [--base=SHA] [--output=NAME]
                   NAME=true (default run) when the change since BASE touched a path glob or .github/workflows/; unknown means
                   run. NAME is the step output, so one step can ask twice: the standard job's own paths, a docs-only change.
@@ -133,7 +133,7 @@ jobs:
 
           Rules, one id each; templates/ci/README.md explains each one:
 
-              caller       a pull_request workflow has a job that uses <owner>/git-crafter/.github/workflows/ci-standard.yml (or code-os, its old name)
+              caller       a pull_request workflow has a job that uses <owner>/gitgamesh/.github/workflows/ci-standard.yml (or code-os, its old name)
               pin          that uses: is at a full 40-character commit SHA, with a version comment such as # v1
               dependabot   .github/dependabot.yml has a github-actions entry, which bumps the pin
               permissions  every workflow has a top-level permissions mapping of read or none; no job has write-all
@@ -169,7 +169,7 @@ jobs:
           import subprocess
           import sys
 
-          # python3 -I leaves this folder off sys.path; the parser and the rules sit beside this file, in Git Crafter and in the
+          # python3 -I leaves this folder off sys.path; the parser and the rules sit beside this file, in Gitgamesh and in the
           # workflow's $RUNNER_TEMP alike. Appended, so the standard library always wins a name.
           HERE = os.path.dirname(os.path.abspath(__file__))
           sys.path.append(HERE)
@@ -254,9 +254,9 @@ jobs:
 
 
           def caller_line(c: dict, lag) -> str:
-              """The caller, its pin and, when known, how far behind Git Crafter main the pin is."""
+              """The caller, its pin and, when known, how far behind Gitgamesh main the pin is."""
               pin = "a local path" if c["local"] else f"{c['pin']} ({c['version'] or 'no version comment'})"
-              lagged = "" if not lag else f", {lag['commits']} commits behind Git Crafter main" if "commits" in lag else f", behind: {lag['could_not_check']}"
+              lagged = "" if not lag else f", {lag['commits']} commits behind Gitgamesh main" if "commits" in lag else f", behind: {lag['could_not_check']}"
               return f"  caller: {c['file']}/{c['job']} at {pin}{lagged}"
 
 
@@ -283,11 +283,11 @@ jobs:
 
 
           def beside(name: str, what: str):
-              """The path of a Git Crafter file this one runs, or None after printing where it lives (absent in the workflow)."""
+              """The path of a Gitgamesh file this one runs, or None after printing where it lives (absent in the workflow)."""
               path = os.path.join(HERE, name)
               if os.path.isfile(path):
                   return path
-              print(f"ci-standard: usage: {what} needs tools/{name}, which only a Git Crafter checkout has")
+              print(f"ci-standard: usage: {what} needs tools/{name}, which only a Gitgamesh checkout has")
               return None
 
 
@@ -728,7 +728,7 @@ jobs:
           STD_FREE = (r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && inputs\.runner == vars\.CI_FREE_POOL"
                       r" && !startsWith\(vars\.CI_FREE_POOL, 'ubuntu'\) && !startsWith\(vars\.CI_FREE_POOL, 'windows'\) && !startsWith\(vars\.CI_FREE_POOL, 'macos'\)\) && inputs\.runner")
           CHOOSER_RE = re.compile(r"\$\{\{ (?:" + POOL_PREFIX + r")?contains\(fromJSON\('\[[^\]]*\]'\), inputs\.runner\) && inputs\.runner(?: \|\| " + STD_FREE + r")? \|\| 'ubuntu-latest' \}\}")
-          OVERFLOW_RE = re.compile(r"[A-Za-z0-9][\w.-]*/(?:git-crafter|code-os)/\.github/workflows/ci-overflow\.ya?ml@[0-9a-f]{40}")
+          OVERFLOW_RE = re.compile(r"[A-Za-z0-9][\w.-]*/(?:gitgamesh|git-crafter|code-os)/\.github/workflows/ci-overflow\.ya?ml@[0-9a-f]{40}")
           WF_FREE = r"\(" + FORK_GUARD + r" && vars\.CI_FREE_POOL != '' && needs\.runner\.outputs\.label == vars\.CI_FREE_POOL\)"
           WORKFLOW_CHOOSER_RE = re.compile(
               r"\$\{\{ needs\.runner\.outputs\.label != '' && \(contains\(fromJSON\('" + SAFE_LANES +
@@ -777,9 +777,9 @@ jobs:
           BLACKSMITH_CACHES = ("useblacksmith/stickydisk", "useblacksmith/build-push-action", "useblacksmith/setup-docker-builder")
           STANDARD_LABELS = {"ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04"}
           SLIM = "ubuntu-slim"
-          # Any owner's Git Crafter: the public repo, or an org's own copy of it. code-os is its name before 2026-11-11.
-          REPO_NAMES = r"(?:git-crafter|code-os)"
-          STANDARD = "<owner>/git-crafter/.github/workflows/ci-standard.yml"
+          # Any owner's Gitgamesh: the public repo, or an org's own copy of it. git-crafter and code-os are its prior names.
+          REPO_NAMES = r"(?:gitgamesh|git-crafter|code-os)"
+          STANDARD = "<owner>/gitgamesh/.github/workflows/ci-standard.yml"
           STANDARD_RE = re.compile(r"([A-Za-z0-9][\w.-]*)/(" + REPO_NAMES + r")/\.github/workflows/ci-standard\.yml@")
           LOCAL_STANDARD = "./.github/workflows/ci-standard.yml"
           FULL_SHA = re.compile(r"[0-9a-f]{40}")
@@ -990,7 +990,7 @@ jobs:
 
 
           def remote_caller(repo: str, caller: dict, uses: str, text: str, unread: list) -> list:
-              """Fills in the pin, owner and version of a caller at <owner>/git-crafter (or code-os), and finds the pin and dependabot rules."""
+              """Fills in the pin, owner and version of a caller at <owner>/gitgamesh (or git-crafter / code-os), and finds the pin and dependabot rules."""
               pin = uses.split("@", 1)[1]
               caller["pin"] = pin
               caller["owner"], caller["repo"] = STANDARD_RE.match(uses).groups()
@@ -998,7 +998,7 @@ jobs:
               caller["version"] = line[3] if line and line[3] else None
               where, found = f"{caller['file']}/{caller['job']}", []
               if not FULL_SHA.fullmatch(pin):
-                  found.append(("pin", where, f"pinned to {pin!r}; pin a full commit SHA of Git Crafter main, with a # v1 comment"))
+                  found.append(("pin", where, f"pinned to {pin!r}; pin a full commit SHA of Gitgamesh main, with a # v1 comment"))
               elif not caller["version"] or not re.fullmatch(r"v\d+(\.\d+)*", caller["version"]):
                   found.append(("pin", where, "no version comment; add # v1 after the SHA so a reader and Dependabot see the version"))
               ecosystems = dependabot_ecosystems(repo, unread)
@@ -1011,7 +1011,7 @@ jobs:
               """([(rule, where, why)], caller) where caller is {"file", "job", "pin", "version", "local"} or None."""
               callers = [(name, jid, uses) for name, doc in docs.items() if "pull_request" in triggers(doc) for jid, uses in standard_jobs(doc).items()]
               if not callers:
-                  return [("caller", ".github/workflows", f"no pull_request workflow calls {STANDARD}; copy Git Crafter templates/ci/ci.yml")], None
+                  return [("caller", ".github/workflows", f"no pull_request workflow calls {STANDARD}; copy Gitgamesh templates/ci/ci.yml")], None
               name, jid, uses = callers[0]
               caller = {"file": name, "job": jid, "pin": None, "version": None, "local": uses == LOCAL_STANDARD}
               if caller["local"]:
@@ -1019,8 +1019,8 @@ jobs:
               return remote_caller(repo, caller, uses, texts[name], unread), caller
 
 
-          def behind(pin: str, owner: str, repo: str = "git-crafter") -> dict:
-              """How many commits owner's Git Crafter main is ahead of the pin, read with gh. could_not_check when gh cannot say."""
+          def behind(pin: str, owner: str, repo: str = "gitgamesh") -> dict:
+              """How many commits owner's Gitgamesh main is ahead of the pin, read with gh. could_not_check when gh cannot say."""
               if not pin or not FULL_SHA.fullmatch(pin):
                   return {"could_not_check": "no full SHA pin"}
               try:
@@ -1035,7 +1035,7 @@ jobs:
               except ValueError:
                   return {"could_not_check": "gh gave no comparison"}
               if status not in ("ahead", "identical"):
-                  return {"could_not_check": f"the pin is {status} of Git Crafter main, not on it"}
+                  return {"could_not_check": f"the pin is {status} of Gitgamesh main, not on it"}
               return {"commits": int(ahead)}
 
 
@@ -1144,11 +1144,11 @@ jobs:
 
 
           def lag_of(caller, ask_behind: bool):
-              """How far the caller's pin is behind Git Crafter main: 0 for Git Crafter's local caller, gh's answer when asked."""
+              """How far the caller's pin is behind Gitgamesh main: 0 for Gitgamesh's local caller, gh's answer when asked."""
               if caller and caller["local"]:
-                  return {"commits": 0, "note": "Git Crafter calls the standard by local path"}
+                  return {"commits": 0, "note": "Gitgamesh calls the standard by local path"}
               if ask_behind and caller:
-                  return behind(caller["pin"], caller["owner"], caller.get("repo") or "git-crafter")
+                  return behind(caller["pin"], caller["owner"], caller.get("repo") or "gitgamesh")
               return None
 
 
@@ -1174,7 +1174,7 @@ jobs:
         run: |
           python3 -I "$RUNNER_TEMP/ci_standard.py" changes --paths="$PATHS" --base="$BASE"
           python3 -I "$RUNNER_TEMP/ci_standard.py" changes --paths="$STANDARD_PATHS" --base="$BASE" --output=run_standard
-      # The conformance check, from Git Crafter at this pin, on the caller's own files. ci-ok fails when it does.
+      # The conformance check, from Gitgamesh at this pin, on the caller's own files. ci-ok fails when it does.
       - id: conform
         continue-on-error: true
         run: python3 -I "$RUNNER_TEMP/ci_standard.py" check --repo .

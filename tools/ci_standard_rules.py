@@ -23,9 +23,9 @@ NEVER_EXCEPTED = ("blacksmith", "pool")
 BLACKSMITH_CACHES = ("useblacksmith/stickydisk", "useblacksmith/build-push-action", "useblacksmith/setup-docker-builder")
 STANDARD_LABELS = {"ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04"}
 SLIM = "ubuntu-slim"
-# Any owner's Git Crafter: the public repo, or an org's own copy of it. code-os is its name before 2026-11-11.
-REPO_NAMES = r"(?:git-crafter|code-os)"
-STANDARD = "<owner>/git-crafter/.github/workflows/ci-standard.yml"
+# Any owner's Gitgamesh: the public repo, or an org's own copy of it. git-crafter and code-os are its prior names.
+REPO_NAMES = r"(?:gitgamesh|git-crafter|code-os)"
+STANDARD = "<owner>/gitgamesh/.github/workflows/ci-standard.yml"
 STANDARD_RE = re.compile(r"([A-Za-z0-9][\w.-]*)/(" + REPO_NAMES + r")/\.github/workflows/ci-standard\.yml@")
 LOCAL_STANDARD = "./.github/workflows/ci-standard.yml"
 FULL_SHA = re.compile(r"[0-9a-f]{40}")
@@ -236,7 +236,7 @@ def dependabot_ecosystems(repo: str, unread: list):
 
 
 def remote_caller(repo: str, caller: dict, uses: str, text: str, unread: list) -> list:
-    """Fills in the pin, owner and version of a caller at <owner>/git-crafter (or code-os), and finds the pin and dependabot rules."""
+    """Fills in the pin, owner and version of a caller at <owner>/gitgamesh (or git-crafter / code-os), and finds the pin and dependabot rules."""
     pin = uses.split("@", 1)[1]
     caller["pin"] = pin
     caller["owner"], caller["repo"] = STANDARD_RE.match(uses).groups()
@@ -244,7 +244,7 @@ def remote_caller(repo: str, caller: dict, uses: str, text: str, unread: list) -
     caller["version"] = line[3] if line and line[3] else None
     where, found = f"{caller['file']}/{caller['job']}", []
     if not FULL_SHA.fullmatch(pin):
-        found.append(("pin", where, f"pinned to {pin!r}; pin a full commit SHA of Git Crafter main, with a # v1 comment"))
+        found.append(("pin", where, f"pinned to {pin!r}; pin a full commit SHA of Gitgamesh main, with a # v1 comment"))
     elif not caller["version"] or not re.fullmatch(r"v\d+(\.\d+)*", caller["version"]):
         found.append(("pin", where, "no version comment; add # v1 after the SHA so a reader and Dependabot see the version"))
     ecosystems = dependabot_ecosystems(repo, unread)
@@ -257,7 +257,7 @@ def check_caller(repo: str, docs: dict, texts: dict, unread: list) -> tuple:
     """([(rule, where, why)], caller) where caller is {"file", "job", "pin", "version", "local"} or None."""
     callers = [(name, jid, uses) for name, doc in docs.items() if "pull_request" in triggers(doc) for jid, uses in standard_jobs(doc).items()]
     if not callers:
-        return [("caller", ".github/workflows", f"no pull_request workflow calls {STANDARD}; copy Git Crafter templates/ci/ci.yml")], None
+        return [("caller", ".github/workflows", f"no pull_request workflow calls {STANDARD}; copy Gitgamesh templates/ci/ci.yml")], None
     name, jid, uses = callers[0]
     caller = {"file": name, "job": jid, "pin": None, "version": None, "local": uses == LOCAL_STANDARD}
     if caller["local"]:
@@ -265,8 +265,8 @@ def check_caller(repo: str, docs: dict, texts: dict, unread: list) -> tuple:
     return remote_caller(repo, caller, uses, texts[name], unread), caller
 
 
-def behind(pin: str, owner: str, repo: str = "git-crafter") -> dict:
-    """How many commits owner's Git Crafter main is ahead of the pin, read with gh. could_not_check when gh cannot say."""
+def behind(pin: str, owner: str, repo: str = "gitgamesh") -> dict:
+    """How many commits owner's Gitgamesh main is ahead of the pin, read with gh. could_not_check when gh cannot say."""
     if not pin or not FULL_SHA.fullmatch(pin):
         return {"could_not_check": "no full SHA pin"}
     try:
@@ -281,7 +281,7 @@ def behind(pin: str, owner: str, repo: str = "git-crafter") -> dict:
     except ValueError:
         return {"could_not_check": "gh gave no comparison"}
     if status not in ("ahead", "identical"):
-        return {"could_not_check": f"the pin is {status} of Git Crafter main, not on it"}
+        return {"could_not_check": f"the pin is {status} of Gitgamesh main, not on it"}
     return {"commits": int(ahead)}
 
 
@@ -390,11 +390,11 @@ def share_findings(repo: str) -> list:
 
 
 def lag_of(caller, ask_behind: bool):
-    """How far the caller's pin is behind Git Crafter main: 0 for Git Crafter's local caller, gh's answer when asked."""
+    """How far the caller's pin is behind Gitgamesh main: 0 for Gitgamesh's local caller, gh's answer when asked."""
     if caller and caller["local"]:
-        return {"commits": 0, "note": "Git Crafter calls the standard by local path"}
+        return {"commits": 0, "note": "Gitgamesh calls the standard by local path"}
     if ask_behind and caller:
-        return behind(caller["pin"], caller["owner"], caller.get("repo") or "git-crafter")
+        return behind(caller["pin"], caller["owner"], caller.get("repo") or "gitgamesh")
     return None
 
 

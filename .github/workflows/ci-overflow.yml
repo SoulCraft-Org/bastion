@@ -7,13 +7,13 @@ name: ci-overflow
 #   jobs:
 #     runner:
 #       if: vars.CI_OVERFLOW_RUNNER != ''
-#       uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@<full sha> # v4.0.0
+#       uses: SoulCraft-Org/gitgamesh/.github/workflows/ci-overflow.yml@<full sha> # v4.0.0
 #       permissions:
 #         actions: read
 #     ci:
 #       needs: runner
 #       if: ${{ !cancelled() }}
-#       uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@<full sha> # v4.0.0
+#       uses: SoulCraft-Org/gitgamesh/.github/workflows/ci-standard.yml@<full sha> # v4.0.0
 #       with:
 #         runner: ${{ needs.runner.outputs.label }}
 #
@@ -24,7 +24,7 @@ name: ci-overflow
 # label comes from that alone, with no API call (templates/ci/CI-POOL.md). The org variable CI_POOL_STOP is 1 at the
 # meter's stop; a repo that sets its own CI_POOL shadows the org's reading, but not that flag.
 # The meter and .github/ci-overflow.json are embedded below verbatim by `ci_standard.py embed --write`, as
-# ci-standard.yml embeds its checks, so the lanes and the stop are Git Crafter's at the caller's pin and no pull request
+# ci-standard.yml embeds its checks, so the lanes and the stop are Gitgamesh's at the caller's pin and no pull request
 # in the caller can edit them. templates/ci/DECISIONS.md, 2026-11-11.
 on:
   workflow_call:
@@ -441,7 +441,7 @@ jobs:
               """Runs tools/tests/test_ci_overflow.py; exit 2 where it is absent."""
               tests = os.path.join(HERE, "tests")
               if not os.path.isfile(os.path.join(tests, "test_ci_overflow.py")):
-                  sys.stderr.write("ci_overflow: no self-test here; run it from a Git Crafter checkout\n")
+                  sys.stderr.write("ci_overflow: no self-test here; run it from a Gitgamesh checkout\n")
                   return 2
               sys.path.append(tests)
               import test_ci_overflow
@@ -464,7 +464,7 @@ jobs:
           cat > "$RUNNER_TEMP/ci-overflow.json" <<'CI_OVERFLOW_JSON'
           {
             "version": 1,
-            "$comment": "The overflow lanes tools/ci_overflow.py meters. CI_OVERFLOW_RUNNER names one lane label or a comma-separated failover priority list; unset falls back cleanly (CI_FREE_POOL when safe, else ubuntu-latest). workflows are the files whose heavy jobs take the chosen label; a caller of ci-overflow.yml names its own. A lane's repos are the only repos it serves: its free minutes are per organization and the meter reads one repo, so a second repo takes the org's pool meter instead: with CI_POOL set, the chooser reads that and ignores repos. Empty repos: the lane is off, as in Git Crafter, whose public repo runs free on GitHub's runners. budget_calls caps the GitHub API calls one meter run spends; a backlog over it means fallback. templates/ci/DECISIONS.md, 2026-11-10, 2026-11-11, 2026-11-20, and 2026-11-29.",
+            "$comment": "The overflow lanes tools/ci_overflow.py meters. CI_OVERFLOW_RUNNER names one lane label or a comma-separated failover priority list; unset falls back cleanly (CI_FREE_POOL when safe, else ubuntu-latest). workflows are the files whose heavy jobs take the chosen label; a caller of ci-overflow.yml names its own. A lane's repos are the only repos it serves: its free minutes are per organization and the meter reads one repo, so a second repo takes the org's pool meter instead: with CI_POOL set, the chooser reads that and ignores repos. Empty repos: the lane is off, as in Gitgamesh, whose public repo runs free on GitHub's runners. budget_calls caps the GitHub API calls one meter run spends; a backlog over it means fallback. templates/ci/DECISIONS.md, 2026-11-10, 2026-11-11, 2026-11-20, and 2026-11-29.",
             "fallback": "ubuntu-latest",
             "workflows": ["pages.yml", "verify.yml"],
             "trusted_branch": "main",
