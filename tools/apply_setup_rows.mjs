@@ -93,12 +93,26 @@ function checkRow(row, { read, graphql, vars, scope }) {
   return guard(() => (row.check.ruleset ? rulesetCheck(read, row.check.ruleset, vars, scope) : fieldCheck(read, row.check, row.path, vars, graphql)));
 }
 
+// Collect paginated array fields across ?page=2..5 when GitHub returns has_next_page: true.
+function pagedItems(read, base, field, first) {
+  let answer = first;
+  let items = first === null ? [] : at(first, field);
+  if (!Array.isArray(items)) return items;
+  for (let page = 2; answer?.has_next_page && page <= 5; page += 1) {
+    answer = read(`${base}${base.includes("?") ? "&" : "?"}page=${page}`);
+    const more = answer === null ? [] : at(answer, field);
+    if (!Array.isArray(more) || !more.length) break;
+    items = [...items, ...more];
+  }
+  return items;
+}
+
 // A paid row's hard stop: met when an item of the list at field holds every key of where.
 function budgetCheck(read, { get: route, field, where }, vars) {
-  const answer = read(fill(route, vars));
-  const items = answer === null ? [] : at(answer, field);
+  const base = fill(route, vars);
+  const items = pagedItems(read, base, field, read(base));
   if (!Array.isArray(items)) throw new Error(`the answer has no ${field} list: an admin token reads it`);
-  return { met: items.some((b) => holds(b, fill(where, vars))), note: `no budget at ${fill(route, vars)} holds ${JSON.stringify(where)}` };
+  return { met: items.some((b) => holds(b, fill(where, vars))), note: `no budget at ${base} holds ${JSON.stringify(where)}` };
 }
 
 // The page where the owner sees or sets a row, as a note suffix.

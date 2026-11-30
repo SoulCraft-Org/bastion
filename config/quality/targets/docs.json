@@ -67,6 +67,15 @@
    "text_only_below": 50,
    "areas": [
     {
+     "doc": "docs/GITHUB-PLANS.md",
+     "area": [
+      "templates/setup/",
+      "templates/setup.json",
+      "tools/apply_setup.mjs"
+     ],
+     "why": "documents GitHub tier ratings and $0 overage stops backed by the setup templates"
+    },
+    {
      "doc": "plugin/README.md",
      "area": [
       "plugin/",

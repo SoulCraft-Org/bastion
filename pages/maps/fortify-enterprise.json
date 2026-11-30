@@ -1,0 +1,18 @@
+{
+ "id": "fortify-enterprise",
+ "name": "Fortify Enterprise",
+ "why": "Enterprise Actions governance, held paid tier review, and strict $0 overage guardrails",
+ "ideal": "Read-only tokens, enterprise SHA pinning, zero-dollar metered hard stops, and justified Enterprise seats.",
+ "sources": [
+  {"title": "GitHub Docs: enterprise actions", "url": "https://docs.github.com/en/rest/enterprise-admin/actions", "date": "2026-11-29"},
+  {"title": "GitHub Pricing", "url": "https://github.com/pricing", "date": "2026-11-29"}
+ ],
+ "critical_path": ["tokens", "sha", "eval", "cap"],
+ "steps": [
+  {"id": "tokens", "name": "Read-Only", "actor": "orchestrator", "tools": ["tools/apply_setup.mjs --enterprise"], "rule": "Lock enterprise workflow tokens to read-only across all organizations.", "rule_ref": "https://docs.github.com/en/rest/enterprise-admin/actions", "metric": "security.token_default_read", "icon": "shield"},
+  {"id": "sha", "name": "Pin Policies", "actor": "owner", "tools": ["Enterprise Policies"], "rule": "Require 40-hex commit SHA action pinning and two-factor policies.", "rule_ref": "https://docs.github.com/en/admin/policies/enforcing-policies-for-your-enterprise", "metric": "security.actions_policy_share", "icon": "ci"},
+  {"id": "speed", "name": "Scan Cadence", "actor": "ci", "tools": ["CodeQL default setup"], "rule": "Run fast CodeQL and dependency checks without exhausting quotas.", "rule_ref": "https://docs.github.com/en/code-security", "metric": "security.last_analysis_hours", "icon": "speed"},
+  {"id": "eval", "name": "Hold Tiers", "actor": "owner", "tools": ["docs/GITHUB-PLANS.md"], "rule": "Hold $21 Enterprise and $30 Code Security unless SSO requires them.", "rule_ref": "https://github.com/pricing", "metric": "security.code_scanning_on", "icon": "repo"},
+  {"id": "cap", "name": "Overage $0", "actor": "worker", "tools": ["Enterprise Billing Budgets"], "rule": "Refuse all pay-per-use overages and lock budgets at $0 stop.", "rule_ref": "https://docs.github.com/en/rest/billing/budgets", "metric": "actions.cache_storage_pct", "icon": "push"}
+ ]
+}

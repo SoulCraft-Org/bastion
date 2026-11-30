@@ -55,5 +55,8 @@ A token a map needs is one the Quality page needs ([each token](../quality/READM
 | `release` | ✗ | `github-admin`, `gh` |
 | `score` | ✗ | none |
 | `discuss` | ✗ | `github-admin`, `project-scope` |
+| `fortify-user` | ✗ | `github-admin` |
+| `fortify-org` | ✗ | `github-admin` |
+| `fortify-enterprise` | ✗ | `github-admin` |
 
 A step whose metric sits on a tab your Quality config drops fails the build: drop it with `"steps": { "<id>": { "drop": true } }`. Every key: [actions/pages/action.yml](../../actions/pages/action.yml).

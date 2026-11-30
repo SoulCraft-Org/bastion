@@ -24,7 +24,7 @@ function standard() {
   const tag = ruleset(2, ROW["rules.release_tags"].body);
   return {
     [P()]: {
-      node_id: "R_1", default_branch: "main", has_wiki: true, has_discussions: true, has_projects: true, allow_update_branch: true,
+      node_id: "R_1", default_branch: "main", has_issues: true, has_wiki: true, has_discussions: true, has_projects: true, allow_update_branch: true,
       web_commit_signoff_required: true, allow_squash_merge: true, allow_merge_commit: false, allow_rebase_merge: false,
       delete_branch_on_merge: true, allow_auto_merge: true, is_template: false, topics: ["a", "b"], homepage: "https://example.org", description: "A widget",
       security_and_analysis: { secret_scanning: { status: "enabled" }, secret_scanning_push_protection: { status: "enabled" } },
@@ -33,6 +33,7 @@ function standard() {
     [P("/vulnerability-alerts")]: "",
     [P("/automated-security-fixes")]: { enabled: true, paused: false },
     [P("/code-scanning/default-setup")]: { state: "configured" },
+    [P("/actions/permissions")]: { enabled: true, sha_pinning_required: true },
     [P("/actions/permissions/workflow")]: { default_workflow_permissions: "read", can_approve_pull_request_reviews: false },
     [P("/actions/permissions/fork-pr-contributor-approval")]: { approval_policy: "all_external_contributors" },
     [P("/immutable-releases")]: { enabled: true, enforced_by_owner: false },
@@ -286,4 +287,54 @@ test("ghRunner: gh's stdout, its stdin, and the HTTP status of a failure", () =>
   assert.equal(run(["api", "x"], "{\"a\":1}"), "{}");
   assert.deepEqual(seen[0], { cmd: "gh", args: ["api", "x"], input: "{\"a\":1}" });
   assert.throws(() => run(["api", "missing"]), (err) => err.status === 404);
+});
+
+test("shipped user, org, and enterprise setup templates validate free switches, paginated $0 budgets, and per-use refusal", () => {
+  const ROOT = path.resolve(path.dirname(SETUP), "..");
+  const userGh = fakeGh({
+    user: { login: "alice", plan: { name: "pro" } },
+  });
+  const userOut = [];
+  assert.equal(main(["--user", "alice"], { run: userGh.run, root: ROOT, log: (l) => userOut.push(l), error: () => {} }), 0);
+  assert.ok(userOut.some((l) => l.startsWith("refused       user.overage_pay_per_use")));
+
+  const orgGh = fakeGh({
+    "orgs/acme": {
+      plan: { name: "team" },
+      web_commit_signoff_required: false,
+      two_factor_requirement_enabled: true,
+      default_repository_permission: "none",
+      dependabot_alerts_enabled_for_new_repositories: true,
+      dependabot_security_updates_enabled_for_new_repositories: true,
+      dependency_graph_enabled_for_new_repositories: true,
+      secret_scanning_enabled_for_new_repositories: false,
+    },
+    "orgs/acme/actions/permissions/workflow": { default_workflow_permissions: "read", can_approve_pull_request_reviews: false },
+    "orgs/acme/actions/permissions": { sha_pinning_required: true },
+    "orgs/acme/rulesets": [{ id: 1, conditions: { repository_name: { include: ["~ALL"], exclude: [] } } }],
+    "orgs/acme/rulesets/1": { enforcement: "active", target: "branch", conditions: { ref_name: { include: ["~DEFAULT_BRANCH"] } }, rules: [{ type: "deletion" }, { type: "non_fast_forward" }] },
+    "orgs/acme/settings/billing/budgets": { budgets: [{ budget_product_sku: "ghas_secret_protection_licenses", prevent_further_usage: true }], has_next_page: true },
+    "orgs/acme/settings/billing/budgets?page=2": { budgets: [{ budget_product_sku: "actions", budget_amount: 0, prevent_further_usage: true }], has_next_page: false },
+  });
+  const orgOut = [];
+  const valDir = mkdtempSync(path.join(tmpdir(), "setup-org-"));
+  try {
+    writeFileSync(path.join(valDir, "v.json"), JSON.stringify({ paid_yes: ["org.team_plan"] }));
+    assert.equal(main(["--org", "acme", "--values", "v.json"], { run: orgGh.run, root: valDir, log: (l) => orgOut.push(l), error: () => {} }), 0);
+  } finally {
+    rmSync(valDir, { recursive: true, force: true });
+  }
+  assert.ok(orgOut.some((l) => l.startsWith("would change  org.web_signoff")));
+  assert.ok(orgOut.some((l) => l.startsWith("same          org.team_plan")));
+  assert.ok(orgOut.some((l) => l.startsWith("paid          org.secret_scanning_new")));
+  assert.ok(orgOut.some((l) => l.startsWith("refused       org.overage_ai_credits")));
+
+  const entGh = fakeGh({
+    "enterprises/bigco/actions/permissions/workflow": { default_workflow_permissions: "read" },
+    "enterprises/bigco/actions/permissions": { sha_pinning_required: true },
+  });
+  const entOut = [];
+  assert.equal(main(["--enterprise", "bigco"], { run: entGh.run, root: ROOT, log: (l) => entOut.push(l), error: () => {} }), 0);
+  assert.ok(entOut.some((l) => l.startsWith("same          enterprise.actions_read_only")));
+  assert.ok(entOut.some((l) => l.startsWith("refused       enterprise.overage_metered")));
 });

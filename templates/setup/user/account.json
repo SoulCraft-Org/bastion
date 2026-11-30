@@ -1,0 +1,80 @@
+{
+  "_README": [
+    "User-level GitHub account fortification rows for tools/apply_setup.mjs --user <login> (updated 2026-11-29).",
+    "Auto-enables free API controls where GitHub exposes safe endpoints, highlights high-value flat monthly subscriptions, and keeps pay-per-use overages refused at $0."
+  ],
+  "rows": [
+    {
+      "id": "user.email_private",
+      "why": "Keep your primary GitHub email private so commits use noreply and never leak personal addresses",
+      "source": "https://docs.github.com/en/rest/users/emails#set-primary-email-visibility-for-the-authenticated-user, read 2026-11-29",
+      "api": false,
+      "reason": "PATCH /user/email/visibility updates only the primary account address; toggle Keep my email addresses private in Settings, Emails",
+      "ui_url": "https://github.com/settings/emails"
+    },
+    {
+      "id": "user.two_factor",
+      "why": "Hardware security keys or TOTP two-factor authentication protect account tokens and publishing",
+      "source": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication, read 2026-11-29",
+      "api": false,
+      "reason": "Two-factor enrollment requires interactive browser confirmation in Settings, Password and authentication",
+      "ui_url": "https://github.com/settings/security"
+    },
+    {
+      "id": "user.ssh_signing",
+      "why": "Signed commits verify author identity without exposing passphrase keys inside workflows",
+      "source": "https://docs.github.com/en/rest/users/ssh-signing-keys, read 2026-11-29",
+      "api": false,
+      "reason": "Requires interactive key upload and optional admin:ssh_signing_key scope in Settings, SSH and GPG keys",
+      "ui_url": "https://github.com/settings/keys"
+    },
+    {
+      "id": "user.plan_pro",
+      "why": "GitHub Pro ($4/mo flat) unlocks 3,000 included Actions minutes, protected branches on private repos, and Pages on private repos",
+      "source": "https://github.com/pricing, read 2026-11-29",
+      "api": false,
+      "reason": "High-value $4/mo flat personal subscription; upgrade and keep metered Actions/Packages/LFS budgets at $0 in Billing",
+      "ui_url": "https://github.com/settings/billing/plans",
+      "paid": {
+        "kind": "flat",
+        "price": "$4/mo"
+      },
+      "check": {
+        "get": "user",
+        "field": "plan.name",
+        "value": "pro"
+      }
+    },
+    {
+      "id": "user.copilot_pro",
+      "why": "GitHub Copilot Pro ($10/mo flat) gives bounded flat-rate coding completion and chat when paired with a $0 premium-request overage cap",
+      "source": "https://github.com/features/copilot/plans, read 2026-11-29",
+      "api": false,
+      "reason": "High-value $10/mo flat monthly subscription; keep premium request overage spending set to $0 hard stop in Copilot Billing",
+      "ui_url": "https://github.com/settings/copilot",
+      "paid": {
+        "kind": "flat",
+        "price": "$10/mo"
+      }
+    },
+    {
+      "id": "user.actions_budget_zero",
+      "why": "Set personal Actions, Packages, Git LFS, and Models overage budgets to $0 with stop-usage enabled",
+      "source": "https://docs.github.com/en/billing/managing-your-billing/preventing-overspending, read 2026-11-29",
+      "api": false,
+      "reason": "Personal account budget alerts and hard stops live in web UI at Settings, Billing and licensing, Budgets",
+      "ui_url": "https://github.com/settings/billing/budgets"
+    },
+    {
+      "id": "user.overage_pay_per_use",
+      "why": "Pay-per-use overage billing for Actions, Codespaces, Models, and AI credits violates the $0 hard stop",
+      "source": "https://docs.github.com/en/billing/managing-your-billing/preventing-overspending, read 2026-11-29",
+      "paid": {
+        "kind": "per_use",
+        "price": "metered overage above flat allowance"
+      },
+      "api": false,
+      "reason": "Always refused by policy"
+    }
+  ]
+}

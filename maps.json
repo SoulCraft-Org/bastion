@@ -26,6 +26,9 @@
   {"use": "contribute"},
   {"use": "release"},
   {"use": "score"},
-  {"use": "discuss"}
+  {"use": "discuss"},
+  {"use": "fortify-user"},
+  {"use": "fortify-org"},
+  {"use": "fortify-enterprise"}
  ]
 }

@@ -30,6 +30,9 @@ flowchart LR
 | [release.json](release.json) | merge, tag, notes, bump, check, current |
 | [score.json](score.json) | collect, rate, queue, issue, card (a fork: issue or card) |
 | [discuss.json](discuss.json) | ask, reply, mark, issue, card, close (a fork: issue or card) |
+| [fortify-user.json](fortify-user.json) | privacy, auth, speed, budget, plan |
+| [fortify-org.json](fortify-org.json) | security, actions, rules, fix, budgets |
+| [fortify-enterprise.json](fortify-enterprise.json) | tokens, sha, speed, eval, cap |
 
 | Rule | Checked by |
 | --- | --- |
@@ -37,11 +40,11 @@ flowchart LR
 | at most 6 steps | `MAX_STEPS` |
 | a rule of 20 words at most | `MAX_RULE_WORDS`, `checkLibrary` only |
 | `rule_ref` an https link | `checkLibrary` |
-| a step of each kind: quality, speed and consumption | `checkLibrary`; `tests/pages-docs.test.mjs` for a repo's own maps |
-| `at: [col, row]` on every step draws a fork. No two steps share a cell | `checkMaps` |
-| `actor` on every step, one of `ACTORS` in `pages/draw.mjs`, draws a lane per actor, in order of appearance. A fork's pair stacks. Actors on some steps only is an error. A library step needs one | `checkMaps`, `checkLibrary` |
-| `time_bar`, optional: one metric whose detail rows are step hours, drawn under the trail as one labelled stacked bar. A step it could not read is listed, never a zero | `checkMaps`, `tests/pages-build.test.mjs` |
-| a step's value comes from the repo's own Quality run when the page builds (`withOwnRun`), never an older copy in `data/org.json`: no step to re-run | `tests/pages-build.test.mjs` |
+| quality, speed and consumption steps | `checkLibrary`; `tests/pages-docs.test.mjs` |
+| `at: [col, row]` draws a fork cleanly | `checkMaps` |
+| `actor` (`ACTORS` in `pages/draw.mjs`) on all steps | `checkMaps`, `checkLibrary` |
+| `time_bar` (optional) stacked bar of step hours | `checkMaps`, `tests/pages-build.test.mjs` |
+| values come from own Quality run (`withOwnRun`), not stale `data/org.json` | `tests/pages-build.test.mjs` |
 
 ## In a repo's maps file
 

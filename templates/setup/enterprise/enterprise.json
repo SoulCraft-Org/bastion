@@ -1,0 +1,69 @@
+{
+  "_README": [
+    "Enterprise-level GitHub fortification rows for tools/apply_setup.mjs --enterprise <slug> (updated 2026-11-29).",
+    "Enforces global Actions SHA pinning, read-only default tokens, $0 metered hard stops, and clearly marks Enterprise tiers as situational/hold unless SSO/SCIM compliance requires them."
+  ],
+  "rows": [
+    {
+      "id": "enterprise.actions_read_only",
+      "why": "Default workflow tokens across all enterprise organizations start read-only",
+      "source": "https://docs.github.com/en/rest/enterprise-admin/actions#set-default-workflow-permissions-for-an-enterprise, read 2026-11-29",
+      "method": "PUT",
+      "path": "enterprises/{enterprise}/actions/permissions/workflow",
+      "body": { "default_workflow_permissions": "read", "can_approve_pull_request_reviews": false },
+      "check": { "field": "default_workflow_permissions", "value": "read" }
+    },
+    {
+      "id": "enterprise.actions_sha_pinning",
+      "why": "Require full 40-hex commit SHA pinning for third-party actions across the entire enterprise",
+      "source": "https://docs.github.com/en/rest/enterprise-admin/actions#set-github-actions-permissions-for-an-enterprise, read 2026-11-29",
+      "api": false,
+      "reason": "Enable Require actions to be pinned to a full-length commit SHA in Enterprise Policies without overwriting allowed_actions",
+      "ui_url": "https://github.com/enterprises/{enterprise}/settings/actions",
+      "check": { "get": "enterprises/{enterprise}/actions/permissions", "field": "sha_pinning_required", "value": true }
+    },
+    {
+      "id": "enterprise.two_factor",
+      "why": "Require hardware or TOTP two-factor authentication for all enterprise organizations",
+      "source": "https://docs.github.com/en/admin/policies/enforcing-policies-for-your-enterprise/enforcing-policies-for-security-settings-in-your-enterprise, read 2026-11-29",
+      "api": false,
+      "reason": "Two-factor policy enforcement uses Enterprise Settings, Authentication security",
+      "ui_url": "https://github.com/enterprises/{enterprise}/settings/security"
+    },
+    {
+      "id": "enterprise.plan_enterprise",
+      "why": "GitHub Enterprise Cloud ($21/user/mo flat): hold unless SAML SSO, SCIM provisioning, or Managed Users (EMU) are required",
+      "source": "https://github.com/pricing, read 2026-11-29",
+      "api": false,
+      "reason": "Situational/hold for small teams; Team ($4/user/mo) + Pro ($4/mo) give 5x better value unless compliance requires SSO",
+      "ui_url": "https://github.com/enterprises/{enterprise}/settings/billing",
+      "paid": {
+        "kind": "flat",
+        "price": "$21/user/mo"
+      }
+    },
+    {
+      "id": "enterprise.code_security",
+      "why": "GitHub Code Security ($30/active committer/mo private, free on public repos): hold for private repos unless regulatory CodeQL mandate applies",
+      "source": "https://github.com/features/security, read 2026-11-29",
+      "api": false,
+      "reason": "CodeQL default setup and dependency review are already free on every public repository",
+      "ui_url": "https://github.com/enterprises/{enterprise}/settings/code_security",
+      "paid": {
+        "kind": "flat",
+        "price": "$30/active committer/mo private (free public)"
+      }
+    },
+    {
+      "id": "enterprise.overage_metered",
+      "why": "Unbounded enterprise metered Actions, Codespaces, and AI credits violate the $0 hard overage stop",
+      "source": "https://docs.github.com/en/rest/billing/budgets, read 2026-11-29",
+      "paid": {
+        "kind": "per_use",
+        "price": "metered enterprise overages ($0 hard stop required)"
+      },
+      "api": false,
+      "reason": "Always refused by policy; enforce $0 budget limits with prevent_further_usage: true"
+    }
+  ]
+}

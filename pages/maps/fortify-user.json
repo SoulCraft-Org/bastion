@@ -1,0 +1,18 @@
+{
+ "id": "fortify-user",
+ "name": "Fortify User Account",
+ "why": "Personal GitHub account privacy, signing, Pro value plan, and $0 overage hard stop",
+ "ideal": "Private noreply emails, 2FA, flat Pro plan, and a zero-dollar overage budget stop active.",
+ "sources": [
+  {"title": "GitHub Docs: preventing overspending", "url": "https://docs.github.com/en/billing/managing-your-billing/preventing-overspending", "date": "2026-11-29"},
+  {"title": "GitHub Pricing", "url": "https://github.com/pricing", "date": "2026-11-29"}
+ ],
+ "critical_path": ["privacy", "auth", "budget", "plan"],
+ "steps": [
+  {"id": "privacy", "name": "Privacy", "actor": "owner", "tools": ["Settings, Emails"], "rule": "Keep primary personal email private so git pushes use noreply addresses.", "rule_ref": "https://docs.github.com/en/rest/users/emails", "metric": "security.policy_on", "icon": "shield"},
+  {"id": "auth", "name": "2FA & Sign", "actor": "owner", "tools": ["Settings, Security", "SSH keys"], "rule": "Require 2FA and SSH commit signing before publishing tags or packages.", "rule_ref": "https://docs.github.com/en/rest/users/ssh-signing-keys", "metric": "settings.main_protected", "icon": "repo"},
+  {"id": "speed", "name": "Dependabot", "actor": "dependabot", "tools": ["Settings, Security"], "rule": "Group dependency updates so alerts resolve in one clean PR.", "rule_ref": "https://docs.github.com/en/code-security", "metric": "settings.dependabot_grouping", "icon": "speed"},
+  {"id": "budget", "name": "Budget $0", "actor": "owner", "tools": ["Billing Budgets", "tools/apply_setup.mjs --user"], "rule": "Pin Actions, Packages, Models, and AI overages to $0 stop.", "rule_ref": "https://docs.github.com/en/billing/managing-your-billing/preventing-overspending", "metric": "actions.cache_storage_pct", "icon": "push"},
+  {"id": "plan", "name": "Pro Tier", "actor": "worker", "tools": ["tools/apply_setup.mjs --user", "Pro $4/mo"], "rule": "Check flat $4/mo Pro and $10/mo Copilot value against $0 caps.", "rule_ref": "https://github.com/pricing", "metric": "security.token_default_read", "icon": "ci"}
+ ]
+}

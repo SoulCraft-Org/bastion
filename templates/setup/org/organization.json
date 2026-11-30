@@ -1,0 +1,153 @@
+{
+  "_README": [
+    "Organization-level GitHub fortification rows for tools/apply_setup.mjs --org <org> (updated 2026-11-29).",
+    "Auto-enables all safe free API defaults, enforces $0 hard overage stops across org billing SKUs, and separates high-value flat monthly plans from refused pay-per-use overages."
+  ],
+  "rows": [
+    {
+      "id": "org.web_signoff",
+      "why": "Every web edit across organization repositories automatically carries the DCO Signed-off-by trailer",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "web_commit_signoff_required": true },
+      "check": { "field": "web_commit_signoff_required", "value": true }
+    },
+    {
+      "id": "org.two_factor",
+      "why": "All organization members and outside collaborators require two-factor authentication",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "two_factor_requirement_enabled": true },
+      "check": { "field": "two_factor_requirement_enabled", "value": true }
+    },
+    {
+      "id": "org.default_perm_none",
+      "why": "Members start with least privilege until added to a team or repository",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "default_repository_permission": "none" },
+      "check": { "field": "default_repository_permission", "value": "none" }
+    },
+    {
+      "id": "org.dependabot_alerts_new",
+      "why": "Every newly created repository automatically receives free Dependabot vulnerability alerts",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "dependabot_alerts_enabled_for_new_repositories": true },
+      "check": { "field": "dependabot_alerts_enabled_for_new_repositories", "value": true }
+    },
+    {
+      "id": "org.dependabot_updates_new",
+      "why": "Every newly created repository automatically gets free Dependabot security update PRs",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "dependabot_security_updates_enabled_for_new_repositories": true },
+      "check": { "field": "dependabot_security_updates_enabled_for_new_repositories", "value": true }
+    },
+    {
+      "id": "org.dependency_graph_new",
+      "why": "Every newly created repository enables the free Dependency graph for SBOM and dependency review",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "dependency_graph_enabled_for_new_repositories": true },
+      "check": { "field": "dependency_graph_enabled_for_new_repositories", "value": true }
+    },
+    {
+      "id": "org.actions_read_only",
+      "why": "Organization workflow tokens start read-only and cannot approve their own pull requests",
+      "source": "https://docs.github.com/en/rest/actions/permissions#set-default-workflow-permissions-for-an-organization, read 2026-11-29",
+      "method": "PUT",
+      "path": "orgs/{org}/actions/permissions/workflow",
+      "body": { "default_workflow_permissions": "read", "can_approve_pull_request_reviews": false },
+      "check": { "field": "default_workflow_permissions", "value": "read" }
+    },
+    {
+      "id": "org.actions_sha_pinning",
+      "why": "Require every workflow action across the organization to pin a full 40-hex commit SHA",
+      "source": "https://docs.github.com/en/rest/actions/permissions#set-github-actions-permissions-for-an-organization, read 2026-11-29",
+      "api": false,
+      "reason": "Set Require actions to be pinned to a full-length commit SHA in Organization Actions General without altering allowed_actions",
+      "ui_url": "https://github.com/organizations/{org}/settings/actions",
+      "check": { "get": "orgs/{org}/actions/permissions", "field": "sha_pinning_required", "value": true }
+    },
+    {
+      "id": "org.rules_default_branch",
+      "why": "Organization-wide branch ruleset protects every repo default branch against deletion and force-pushes",
+      "source": "https://docs.github.com/en/rest/orgs/rules#get-all-organization-rulesets, read 2026-11-29",
+      "api": false,
+      "reason": "Inspect org rulesets covering ~ALL repositories on ~DEFAULT_BRANCH via Organization Rulesets",
+      "ui_url": "https://github.com/organizations/{org}/settings/rules",
+      "check": {
+        "ruleset": {
+          "target": "branch",
+          "ref": "~DEFAULT_BRANCH",
+          "rules": { "deletion": {}, "non_fast_forward": {} }
+        }
+      }
+    },
+    {
+      "id": "org.team_plan",
+      "why": "GitHub Team ($4/user/mo flat) unlocks org rulesets, required status checks across private repos, and code owners with $0 Actions overage cap",
+      "source": "https://github.com/pricing, read 2026-11-29",
+      "api": false,
+      "reason": "High-value $4/user/mo flat org subscription; verify $0 Actions hard stop in Billing",
+      "ui_url": "https://github.com/organizations/{org}/settings/billing/budgets",
+      "paid": {
+        "kind": "flat",
+        "price": "$4/user/mo",
+        "budget": {
+          "get": "orgs/{org}/settings/billing/budgets",
+          "field": "budgets",
+          "where": { "budget_product_sku": "actions", "budget_amount": 0, "prevent_further_usage": true }
+        }
+      },
+      "check": { "get": "orgs/{org}", "field": "plan.name", "value": "team" }
+    },
+    {
+      "id": "org.secret_scanning_new",
+      "why": "GitHub Secret Protection ($19/active committer/mo private, free on public repos) blocks leaked keys across new repos when licensed",
+      "source": "https://docs.github.com/en/rest/orgs/orgs#update-an-organization, read 2026-11-29",
+      "method": "PATCH",
+      "path": "orgs/{org}",
+      "body": { "secret_scanning_enabled_for_new_repositories": true, "secret_scanning_push_protection_enabled_for_new_repositories": true },
+      "paid": {
+        "kind": "flat",
+        "price": "$19/active committer/mo private (free public)",
+        "budget": {
+          "get": "orgs/{org}/settings/billing/budgets",
+          "field": "budgets",
+          "where": { "budget_product_sku": "ghas_secret_protection_licenses", "prevent_further_usage": true }
+        }
+      },
+      "check": { "field": "secret_scanning_enabled_for_new_repositories", "value": true }
+    },
+    {
+      "id": "org.overage_ai_credits",
+      "why": "Unbounded AI credits or Models metered spend violates the $0 hard stop rule",
+      "source": "https://docs.github.com/en/rest/billing/budgets, read 2026-11-29",
+      "paid": {
+        "kind": "per_use",
+        "price": "metered AI credits / Models overage ($0 hard stop required)"
+      },
+      "api": false,
+      "reason": "Always refused by policy; keep org budget ai_credits and models at $0 with prevent_further_usage: true"
+    },
+    {
+      "id": "org.overage_actions_minutes",
+      "why": "Pay-per-minute Actions runner overage and storage past included minutes violate the $0 cap",
+      "source": "https://docs.github.com/en/rest/billing/budgets, read 2026-11-29",
+      "paid": {
+        "kind": "per_use",
+        "price": "metered Actions overage ($0 hard stop required)"
+      },
+      "api": false,
+      "reason": "Always refused by policy; keep org budget actions, codespaces, packages, and git_lfs at $0 with prevent_further_usage: true"
+    }
+  ]
+}

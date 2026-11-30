@@ -1,0 +1,18 @@
+{
+ "id": "fortify-org",
+ "name": "Fortify Organization",
+ "why": "Organization-wide free security defaults, Actions pinning, Team flat plan, and $0 billing caps",
+ "ideal": "Every org repo inherits 2FA, Web sign-off, SHA pinning, and zero-dollar metered stops.",
+ "sources": [
+  {"title": "GitHub Docs: REST organizations", "url": "https://docs.github.com/en/rest/orgs/orgs", "date": "2026-11-29"},
+  {"title": "GitHub Docs: billing budgets", "url": "https://docs.github.com/en/rest/billing/budgets", "date": "2026-11-29"}
+ ],
+ "critical_path": ["security", "actions", "rules", "budgets"],
+ "steps": [
+  {"id": "security", "name": "Free Defaults", "actor": "orchestrator", "tools": ["tools/apply_setup.mjs --org"], "rule": "Enable free Dependabot, dependency graph, 2FA, and web DCO sign-off.", "rule_ref": "https://docs.github.com/en/rest/orgs/orgs", "metric": "security.dependabot_alerts_on", "icon": "shield"},
+  {"id": "actions", "name": "Pin Actions", "actor": "worker", "tools": ["Org Actions Permissions"], "rule": "Set workflow tokens read-only and require 40-hex SHA action pins.", "rule_ref": "https://docs.github.com/en/rest/actions/permissions", "metric": "actions.pinned_share", "icon": "ci"},
+  {"id": "rules", "name": "Org Rulesets", "actor": "owner", "tools": ["Org Rulesets (~DEFAULT_BRANCH)"], "rule": "Protect all org repos with squash-only rulesets and CI gates.", "rule_ref": "https://docs.github.com/en/rest/orgs/rules", "metric": "settings.required_checks", "icon": "repo"},
+  {"id": "fix", "name": "Fast Fixes", "actor": "dependabot", "tools": ["Grouped security updates"], "rule": "Batch dependency security alerts so maintainers merge fixes quickly.", "rule_ref": "https://docs.github.com/en/code-security", "metric": "settings.dependabot_grouping", "icon": "speed"},
+  {"id": "budgets", "name": "Budgets $0", "actor": "owner", "tools": ["orgs/{org}/settings/billing/budgets"], "rule": "Lock Actions, Models, AI, and LFS budgets to $0 stop.", "rule_ref": "https://docs.github.com/en/rest/billing/budgets", "metric": "actions.cache_storage_pct", "icon": "push"}
+ ]
+}
