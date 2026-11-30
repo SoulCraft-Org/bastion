@@ -16,7 +16,7 @@ paths:
 
 # Gates
 
-Canonical: Git Crafter `rules/gates.md`, the on-demand half of
+Canonical: Gitgamesh `rules/gates.md`, the on-demand half of
 `rules/writing-and-gates.md`, whose precedence it shares. A gate is any
 automated check: a lint, a hook, a guard, a parity or token check.
 

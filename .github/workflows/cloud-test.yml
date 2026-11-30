@@ -51,7 +51,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install Git Crafter's packages
+      - name: Install Gitgamesh's packages
         run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
 
       # The script name reaches the run only through the environment, and only as a key of the allowlist.

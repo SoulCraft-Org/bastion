@@ -43,7 +43,7 @@ Dependabot moves an adopter's [SHA pin](templates/ci/README.md) to the newest ta
 | That changes tier 1 | installs the change ([merging skill](skills/merging/SKILL.md)) |
 
 ```bash
-gh api repos/<owner>/git-crafter/git/refs -f ref=refs/tags/v1.3.0 -f sha=<merge sha>
+gh api repos/<owner>/gitgamesh/git/refs -f ref=refs/tags/v1.3.0 -f sha=<merge sha>
 ```
 
 ## Rules for every PR

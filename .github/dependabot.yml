@@ -1,4 +1,4 @@
-# Dependabot bumps Git Crafter's own action pins and npm packages once a week, each ecosystem in one grouped pull
+# Dependabot bumps Gitgamesh's own action pins and npm packages once a week, each ecosystem in one grouped pull
 # request. A new release waits 14 days first (the Quality page's params.cooldown_days), long enough to be reported
 # and pulled; default-days is the one cooldown key GitHub documents for every ecosystem, GitHub Actions included.
 # Security updates skip the cooldown (GitHub docs, Dependabot options reference, read 2026-11-10: cooldown is for
