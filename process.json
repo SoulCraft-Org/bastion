@@ -1,7 +1,7 @@
 {
  "version": 1,
- "comment_purpose": "The Git Crafter Process page's other tabs as data: CI and Testing, and ideals: each tab's ideal state, keyed by tab id. The process maps are each repo's own: Git Crafter's are in maps.json, a repo names its own file in its config (docs.maps).",
- "repo_url": "https://github.com/SoulCraft-Org/git-crafter/blob/main",
+ "comment_purpose": "The Gitgamesh Process page's other tabs as data: CI and Testing, and ideals: each tab's ideal state, keyed by tab id. The process maps are each repo's own: Gitgamesh's are in maps.json, a repo names its own file in its config (docs.maps).",
+ "repo_url": "https://github.com/SoulCraft-Org/gitgamesh/blob/main",
  "ideals": {
   "build": {
    "ideal": "A process is a map of six steps at most. It shows where quality, speed and consumption are decided, with one metric a step.",

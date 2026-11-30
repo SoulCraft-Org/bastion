@@ -1,7 +1,7 @@
-// Lays out Git Crafter's two pages, Process (index.html, three tabs: Build, CI
+// Lays out Gitgamesh's two pages, Process (index.html, three tabs: Build, CI
 // and Testing) and Metrics and goals (metrics.html), from the model. Charts
 // come from the Quality page's primitives in ../quality/render/, one copy
-// for both pages (ci-flow.mjs draws every pipeline), and the Git Crafter drawings
+// for both pages (ci-flow.mjs draws every pipeline), and the Gitgamesh drawings
 // in draw.mjs; colors come from quality/render/tokens.css and page.css, then
 // site.css.
 
@@ -16,9 +16,9 @@ import { atLeast, ghRepo, ideal, repoBars, srcTip, val, when } from "./ui.mjs";
 
 // What frames a page: its heading, its nav, the files its footer names, and
 // the page a goal links to (none: a metric's name shows its source instead).
-// Git Crafter's own; a repo's build passes its own (build.mjs PAGE_DEFAULTS).
+// Gitgamesh's own; a repo's build passes its own (build.mjs PAGE_DEFAULTS).
 const CHROME = {
-  heading: "Git Crafter",
+  heading: "Gitgamesh",
   nav: [
     { href: "index.html", page: "process", label: "Process", icon: "plan" },
     { href: "metrics.html", page: "metrics", label: "Metrics and goals", icon: "measure" },

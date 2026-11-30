@@ -1,4 +1,4 @@
-// The numbers both Git Crafter pages derive from goals.json, the repo's maps and
+// The numbers both Gitgamesh pages derive from goals.json, the repo's maps and
 // data/org.json: each goal rated against its target, per repo too, each
 // outcome's score, and each map step's readout.
 // Pure functions; render.mjs draws them.
@@ -111,7 +111,7 @@ export function withComputed(data, goalsDoc, builtAt) {
 export const goalIndex = (goalsDoc) => Object.fromEntries(goalsDoc.outcomes.flatMap((o) => o.goals.map((g) => [g.metrics[0], g])));
 
 // One map step's readout: its one metric, rated by that metric's definition
-// on the repo's Quality page (def), else by a Git Crafter goal or a copied target
+// on the repo's Quality page (def), else by a Gitgamesh goal or a copied target
 // when the page could not read the definitions. A number copied from another
 // repo is that repo's, so the step reads not measured rather than show it.
 export function stepReadout(step, metrics, { def = null, goals = {}, ownRepo = null } = {}) {

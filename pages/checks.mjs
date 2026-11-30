@@ -73,7 +73,7 @@ function checkOutcomes(goalsDoc) {
 
 function checkProcess(processDoc) {
   const errs = [];
-  if ("steps" in processDoc) errs.push("process.json: steps are gone; each repo's own maps file holds its process maps (maps.json is Git Crafter's)");
+  if ("steps" in processDoc) errs.push("process.json: steps are gone; each repo's own maps file holds its process maps (maps.json is Gitgamesh's)");
   if (processDoc.ci && !Array.isArray(processDoc.ci.metrics)) errs.push("ci: needs a metrics list");
   errs.push(...tabIdeals(processDoc.ideals));
   return errs;
