@@ -24,7 +24,7 @@ BLACKSMITH_CACHES = ("useblacksmith/stickydisk", "useblacksmith/build-push-actio
 STANDARD_LABELS = {"ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04"}
 SLIM = "ubuntu-slim"
 # Any owner's Git Crafter: the public repo, or an org's own copy of it. code-os is its name before 2026-11-11.
-REPO_NAMES = r"(?:git-crafter|code-os)"
+REPO_NAMES = r"(?:bastion|git-crafter|code-os)"
 STANDARD = "<owner>/git-crafter/.github/workflows/ci-standard.yml"
 STANDARD_RE = re.compile(r"([A-Za-z0-9][\w.-]*)/(" + REPO_NAMES + r")/\.github/workflows/ci-standard\.yml@")
 LOCAL_STANDARD = "./.github/workflows/ci-standard.yml"
