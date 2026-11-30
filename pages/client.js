@@ -1,4 +1,4 @@
-// Interactions for both Git Crafter pages, inlined by build.mjs. Without it every
+// Interactions for both Gitgamesh pages, inlined by build.mjs. Without it every
 // step panel shows, every goal row opens natively and every value is text;
 // with it one step shows at a time and the filters, sorts and tooltip work.
 {

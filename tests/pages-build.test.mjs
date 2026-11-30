@@ -38,16 +38,16 @@ const readAt = NOW.toISOString();
 const readJson = (name) => JSON.parse(readFileSync(join(ROOT, name), "utf8"));
 
 
-test("maps: a known-good file passes, a known-bad one fails on every rule, and Git Crafter's own maps.json is its own Quality page's", () => {
+test("maps: a known-good file passes, a known-bad one fails on every rule, and Gitgamesh's own maps.json is its own Quality page's", () => {
   // The starter config turns every tab on, Pages and its deploy ids included.
   const { defs } = qualityDefs(ROOT, "templates/quality/config.json");
-  assert.ok(defs && Object.keys(defs).length > 100, "Git Crafter's Quality page definitions read");
+  assert.ok(defs && Object.keys(defs).length > 100, "Gitgamesh's Quality page definitions read");
   const ids = new Set(Object.keys(defs));
   assert.deepEqual(checkMaps(readJson("tests/fixtures/maps/good.json"), ids, "good.json"), []);
   const own = qualityDefs(ROOT, "config/quality.json").defs;
   // By id, not by count: the own page also adds a metric and the web tabs.
-  assert.ok(own && Object.keys(defs).some((id) => !(id in own)), "Git Crafter's own Quality page turns some of the template off");
-  assert.deepEqual(checkMaps(resolveMaps(readJson("maps.json")), new Set(Object.keys(own)), "maps.json"), [], "Git Crafter's own maps name only its own Quality page's ids");
+  assert.ok(own && Object.keys(defs).some((id) => !(id in own)), "Gitgamesh's own Quality page turns some of the template off");
+  assert.deepEqual(checkMaps(resolveMaps(readJson("maps.json")), new Set(Object.keys(own)), "maps.json"), [], "Gitgamesh's own maps name only its own Quality page's ids");
   const errs = checkMaps(readJson("tests/fixtures/maps/bad.json"), ids, "bad.json");
   const expect = [
     /^bad\.json: repo_url must be an https link/,
@@ -75,7 +75,7 @@ test("maps: a known-good file passes, a known-bad one fails on every rule, and G
   assert.ok(unread.ids.has("pull_requests.reviewed"), "and the template's ids still check the maps");
 });
 
-test("Git Crafter's own Quality page turns every tab on, and each of its map steps names a tool, a rule and a metric", () => {
+test("Gitgamesh's own Quality page turns every tab on, and each of its map steps names a tool, a rule and a metric", () => {
   assert.deepEqual(readJson("config/quality.json").tabs.filter((t) => typeof t === "string").sort(), TEMPLATE_TABS.map(([id]) => id).sort(), "every template tab, Design, Usability and Deploy included");
   const steps = resolveMaps(readJson("maps.json")).maps.flatMap((m) => m.steps);
   assert.ok(steps.every((s) => s.tools?.length && s.rule && s.metric), "each step names a tool, a rule and a metric");
@@ -142,13 +142,13 @@ test("the Process starter's README names every library map, marks the ones the c
 });
 
 test("the CI templates pin the engine at one full SHA with one release tag comment", () => {
-  const pins = ["ci.yml", "pages.yml"].flatMap((f) => [...readFileSync(join(ROOT, "templates/ci", f), "utf8").matchAll(/SoulCraft-Org\/git-crafter\/\S+@(\S+ # \S+)/g)].map((m) => m[1]));
+  const pins = ["ci.yml", "pages.yml"].flatMap((f) => [...readFileSync(join(ROOT, "templates/ci", f), "utf8").matchAll(/SoulCraft-Org\/gitgamesh\/\S+@(\S+ # \S+)/g)].map((m) => m[1]));
   assert.ok(pins.length >= 2, "ci.yml and pages.yml pin the engine and overflow workflows");
   assert.equal(new Set(pins).size, 1, `one pin: ${pins.join(", ")}`);
   assert.match(pins[0], /^[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
 });
 
-test("the delivery map scores review by reviews at the head and merge by minutes from green, each goaled on Git Crafter's page", () => {
+test("the delivery map scores review by reviews at the head and merge by minutes from green, each goaled on Gitgamesh's page", () => {
   const steps = Object.fromEntries(loadLibrary().delivery.steps.map((s) => [s.id, s]));
   assert.deepEqual([steps.review.metric, steps.merge.metric], ["pull_requests.reviewed", "pull_requests.green_to_merge_minutes"]);
   assert.equal(steps.review.tools[0], "Pull request reviews");
@@ -159,13 +159,13 @@ test("the delivery map scores review by reviews at the head and merge by minutes
   assert.deepEqual([goal.metrics[0], goal.goal, goal.near], ["pull_requests.green_to_merge_minutes", 30, 120]);
 });
 
-test("Git Crafter's Deploy tab reads its GitHub Pages deploys, each with Git Crafter's own goal", () => {
+test("Gitgamesh's Deploy tab reads its GitHub Pages deploys, each with Gitgamesh's own goal", () => {
   const { defs, why } = qualityDefs(ROOT, CODE_OS_QUALITY_CONFIG);
   assert.ok(defs, why);
   assert.equal(defs["deploy.waiting_merges"].params.platform, "pages");
   for (const [id, goal] of [["deploy.waiting_merges", 0], ["deploy.oldest_waiting_hours", 1], ["deploy.latest_lead_hours", 1]]) {
     assert.equal(defs[id].goal, goal, id);
-    assert.match(defs[id].goal_source, /^Git Crafter goal: pages\.yml publishes/, id);
+    assert.match(defs[id].goal_source, /^Gitgamesh goal: pages\.yml publishes/, id);
   }
 });
 
@@ -358,7 +358,7 @@ test("a repo's Process page: its own maps, tabs, nav and heading, and no link to
     const out = build({ root: dir, now: NOW, config });
     assert.equal(out.code, 0, out.errs?.join("; "));
     assert.deepEqual(out.warnings, [], "the template's Quality page definitions read, so every id was checked");
-    // A repo config that names no quality_config reads its own quality/config.json, never Git Crafter's
+    // A repo config that names no quality_config reads its own quality/config.json, never Gitgamesh's
     // config/quality.json: here that file would leave the map's pull-requests metric off the page.
     mkdirSync(join(dir, "config"), { recursive: true });
     writeFileSync(join(dir, "config", "quality.json"), JSON.stringify({ tabs: ["code"] }));
@@ -386,7 +386,7 @@ test("a repo's Process page: its own maps, tabs, nav and heading, and no link to
     assert.match(html, /id="step-delivery-push"[^]*?<b>one<\/b> pre-push/, "gates_from puts the repo's hooks on its push step");
     assert.match(html, /Data: <code>quality\/process\/data\/org.json<\/code>, written by <code>code-os\/tools\/collect_org.mjs<\/code>/);
     assert.match(html, /Maps: <code>quality\/process\/maps.json<\/code>/);
-    // A repo that names no maps has none: never Git Crafter's.
+    // A repo that names no maps has none: never Gitgamesh's.
     const none = build({ root: dir, now: NOW, config: { ...config, docs: { ...config.docs, maps: undefined } } });
     assert.equal(none.code, 0, none.errs?.join("; "));
     assert.doesNotMatch(none.pages["process.html"], /<section class="map"/);
@@ -478,7 +478,7 @@ test("map steps read the repo's own Quality run, rated by its goal; the site's c
   }
 });
 
-test("Git Crafter's Process page opens every tab with its ideal state", () => {
+test("Gitgamesh's Process page opens every tab with its ideal state", () => {
   const processDoc = readJson("process.json");
   assert.deepEqual(Object.keys(processDoc.ideals ?? {}).sort(), [...PROCESS_TABS].sort(), "one ideal per Process tab");
   assert.deepEqual(checkDocs(readJson("goals.json"), processDoc), []);

@@ -77,7 +77,7 @@
     "gh pr view and gh pr diff only"
    ],
    "rule": "Two reviews read the diff as data. Fork code runs only in CI, within its runner budget.",
-   "rule_ref": "https://github.com/SoulCraft-Org/git-crafter/blob/main/skills/merging/outside.md#safety",
+   "rule_ref": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/skills/merging/outside.md#safety",
    "metric": "ci.latest_pr_dollars",
    "at": [
     2,
@@ -94,7 +94,7 @@
     "gh pr merge --match-head-commit"
    ],
    "rule": "Content paths merge at the checked head SHA. An AI review is the approval.",
-   "rule_ref": "https://github.com/SoulCraft-Org/git-crafter/blob/main/skills/merging/outside.md#merge",
+   "rule_ref": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/skills/merging/outside.md#merge",
    "metric": "pull_requests.green_to_merge_minutes",
    "at": [
     3,
@@ -111,7 +111,7 @@
     "Co-authored-by trailer"
    ],
    "rule": "A build, CI or gate change is rebuilt as the orchestrator's pull request, crediting the contributor.",
-   "rule_ref": "https://github.com/SoulCraft-Org/git-crafter/blob/main/skills/merging/outside.md#rebuild-with-credit",
+   "rule_ref": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/skills/merging/outside.md#rebuild-with-credit",
    "metric": "pull_requests.latest_merge_hours",
    "at": [
     3,
@@ -128,7 +128,7 @@
     "Rollback"
    ],
    "rule": "An outside commit soaks on staging, then deploys. A failed live check rolls back.",
-   "rule_ref": "https://github.com/SoulCraft-Org/git-crafter/blob/main/templates/ci/deploy-gate.yml",
+   "rule_ref": "https://github.com/SoulCraft-Org/gitgamesh/blob/main/templates/ci/deploy-gate.yml",
    "metric": "deploy.failure_rate_last10",
    "at": [
     4,
