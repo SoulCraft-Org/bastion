@@ -376,7 +376,7 @@ def self_test() -> int:
     """Runs tools/tests/test_ci_pool.py; exit 2 where it is absent."""
     tests = os.path.join(HERE, "tests")
     if not os.path.isfile(os.path.join(tests, "test_ci_pool.py")):
-        sys.stderr.write("ci_pool: no self-test here; run it from a Git Crafter checkout\n")
+        sys.stderr.write("ci_pool: no self-test here; run it from a Gitgamesh checkout\n")
         return 2
     sys.path.append(tests)
     import test_ci_pool

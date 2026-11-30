@@ -1,7 +1,7 @@
 """ci_standard_embed.py: `ci_standard.py embed`, which keeps the shared workflows' embedded copies verbatim.
 
 ci-standard.yml embeds the checks and ci-overflow.yml the overflow meter and its lanes (OVERFLOW). Each workflow writes each embedded file from its own quoted heredoc (cat > "$RUNNER_TEMP/NAME" <<'MARK' ... MARK),
-so a caller's run uses the copies at the caller's pin. This file stays outside the workflow: only a Git Crafter
+so a caller's run uses the copies at the caller's pin. This file stays outside the workflow: only a Gitgamesh
 checkout has the sources to compare. Exit 0 every copy matches (or was written), 1 one differs or a source cannot
 be embedded, 3 a heredoc is missing.
 """

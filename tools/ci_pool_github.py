@@ -47,7 +47,7 @@ class Api:
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, method=method, headers={
             "Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "git-crafter-ci-pool"})
+            "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "gitgamesh-ci-pool"})
         self.calls += 1
         try:
             with urllib.request.urlopen(req, timeout=20) as response:
