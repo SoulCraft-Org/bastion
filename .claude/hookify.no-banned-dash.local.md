@@ -16,4 +16,4 @@ conditions:
 
 Use a comma, a semicolon, a period or parentheses, then write the text again. An unspaced en dash in a range, such as 3 to 4 written with an en dash, is fine.
 
-Canonical: Git Crafter `.claude/hookify.no-banned-dash.local.md`, installed in `~/.claude/` by `claude_os_sync.py apply user-claude`. `tools/hookify_check.py --self-test` checks it against voice_lint.
+Canonical: Gitgamesh `.claude/hookify.no-banned-dash.local.md`, installed in `~/.claude/` by `claude_os_sync.py apply user-claude`. `tools/hookify_check.py --self-test` checks it against voice_lint.

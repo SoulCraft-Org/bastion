@@ -14,7 +14,7 @@ paths:
 
 # Compute detail
 
-Canonical: Git Crafter `rules/compute-detail.md`, the on-demand half of
+Canonical: Gitgamesh `rules/compute-detail.md`, the on-demand half of
 `rules/compute.md`, whose precedence it shares. It loads when Claude opens
 a file these paths match.
 
@@ -29,12 +29,12 @@ a file these paths match.
 
 | Fact | Source |
 |---|---|
-| Every repo calls one reusable workflow, Git Crafter `.github/workflows/ci-standard.yml`, pinned to a full SHA with a `# v1` comment Dependabot bumps | Git Crafter |
-| The pool is shared: no repo gets a share or a per-repo minute guard | Git Crafter |
-| `tools/ci_standard.py`, run in the workflow at the caller's pin, says whether a repo follows the standard | Git Crafter |
+| Every repo calls one reusable workflow, Gitgamesh `.github/workflows/ci-standard.yml`, pinned to a full SHA with a `# v1` comment Dependabot bumps | Gitgamesh |
+| The pool is shared: no repo gets a share or a per-repo minute guard | Gitgamesh |
+| `tools/ci_standard.py`, run in the workflow at the caller's pin, says whether a repo follows the standard | Gitgamesh |
 | It runs on GitHub's pool, or on a free self-hosted `pool` label with an exception ([POOL](../templates/ci/POOL.md)). `ubuntu-slim` takes short jobs, since Linux 1-core bills at a third of 2-core. `ubuntu-latest` takes standard ones | [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
 | Hard stop: the budget `ci.budget` names. No pool runs without one | `account.json` |
-| Overflow and failover: `ci-overflow.yml` accepts a lane label or comma-separated failover list, plus optional `pool` (`vars.CI_FREE_POOL`), failing over automatically at stops under `$0` caps | Git Crafter `templates/ci/FAILOVER.md` |
+| Overflow and failover: `ci-overflow.yml` accepts a lane label or comma-separated failover list, plus optional `pool` (`vars.CI_FREE_POOL`), failing over automatically at stops under `$0` caps | Gitgamesh `templates/ci/FAILOVER.md` |
 | Paid security features stay off unless `ci.paid_features` lists one; the free secret scan and Dependabot stay on | `account.json` |
 
 | Runner labels | Rule |
