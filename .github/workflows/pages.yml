@@ -476,7 +476,7 @@ jobs:
       # No App key skips it.
       - id: admin-app
         if: github.ref == 'refs/heads/main' && env.BOARD_APP_KEY_SET == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.BOARD_APP_CLIENT_ID }}
           private-key: ${{ secrets.BOARD_APP_KEY }}
@@ -652,7 +652,7 @@ jobs:
       # The board app's token writes the org project's cards, which the Actions token cannot; no key skips it.
       - id: board
         if: ${{ !cancelled() && env.BOARD_APP_KEY_SET == 'true' }}
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.BOARD_APP_CLIENT_ID }}
           private-key: ${{ secrets.BOARD_APP_KEY }}
