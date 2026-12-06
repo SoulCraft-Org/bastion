@@ -11,6 +11,7 @@ Part of the [`merging`](SKILL.md) skill, with its authority and precedence.
 | On each wake-up | Checks every session, side sessions included. Nudges a quiet one, resumes one a usage limit stopped, and answers questions within `rules/delegation.md`, recording each answer and reversal in the PR description |
 | Other orchestrators | Reviews, merges or closes only its own workers' PRs and [unclaimed](reviewing.md#claim) green ones; comments on others'. Claims a card by setting it In Progress; skips one In Progress or with an open PR |
 | Review | As [Who merges](SKILL.md#who-merges) says; only its own review counts |
+| Merge waves | Reads the included Actions money left before each wave (`gh api '/organizations/<org>/settings/billing/usage/summary?product=actions'`). Merges the queue at once when it costs under half that money, a goal. Otherwise merges a day stay under money left ÷ days to reset ÷ cost per merge. Cost per merge is the hosted job minutes of a merge's `main` runs, priced per runner SKU; the `timing` API reports 0 (the owner, 2026-12-06; #736) |
 | Then | Archives finished sessions, then itself once nothing waits on the owner |
 
 Use the app's sessions, worktrees and archiving; rebuild none.
