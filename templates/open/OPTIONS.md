@@ -17,7 +17,7 @@ flowchart LR
 | 1 | Add `merge_group:` under `on:` in `ci.yml`. Under it `changes` finds no base commit, so every job runs |
 | 2 | Apply the `rules.merge_queue` row with [apply_setup.mjs](../../tools/apply_setup.mjs) |
 | 3 | Add a `merge_group` job that sets the `review` status on `github.sha`. A status sticks to one commit, so the queue's commit lacks the head's `review`. A pull request joins the queue only after its head passed `review` |
-| 4 | Merge as before: `gh pr merge N --squash --auto --match-head-commit <sha>` joins the queue once the head's checks pass |
+| 4 | Merge as before, once the head's checks pass: `gh pr merge N --squash --match-head-commit <sha>` |
 
 | Fact | Detail |
 |---|---|

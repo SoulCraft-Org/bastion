@@ -42,7 +42,7 @@ flowchart TD
 | Step | Command, at the checker's SHA |
 |---|---|
 | Status | `gh api repos/{owner}/{repo}/statuses/<sha> -f state=success -f context=review` |
-| Merge | `gh pr merge N --squash --auto --match-head-commit <sha>` |
+| Merge | `gh pr merge N --squash --match-head-commit <sha>` |
 | Cloud | `gh api -X PUT repos/{owner}/{repo}/pulls/N/merge -f sha=<sha> -f merge_method=squash` |
 
 ## Rebuild with credit
