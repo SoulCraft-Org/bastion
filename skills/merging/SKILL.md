@@ -28,7 +28,7 @@ case, and a new rule needs a real incident.
 |---|---|
 | Order | Post each verdict, then merge passes in order. |
 | Checks | Wait once with `gh pr checks N --watch --interval 60` (the 10 s default spends the shared API allowance, #707), then merge without asking the owner (2026-11-10). |
-| Pace | Read the included Actions money left each wave (`gh api '/organizations/<org>/settings/billing/usage/summary?product=actions'`). When the whole queue's cost fits in it, merge the queue now. Otherwise merges a day stay under money left ÷ days to reset ÷ cost per merge (the owner, 2026-12-06). Cost per merge is the hosted job minutes of a merge's `main` runs, priced per runner SKU; the `timing` API reports 0. |
+| Pace | Read the included Actions money left each wave (`gh api '/organizations/<org>/settings/billing/usage/summary?product=actions'`). When the whole queue's cost (queued merges × cost per merge) is under half the money left, a goal, merge the queue now. Otherwise merges a day stay under money left ÷ days to reset ÷ cost per merge (the owner, 2026-12-06). Cost per merge is the hosted job minutes of a merge's `main` runs, priced per runner SKU; the `timing` API reports 0. |
 | Waiting | A green PR is any orchestrator's at once unless a live claim holds it ([Claim](reviewing.md#claim); the owner, 2026-11-23; `pull_requests.green_waiting_minutes`). |
 | Branch rule | Keep "require branches to be up to date" off on `main`, so no merge re-runs the others' CI. |
 | Issues first | File issues first ([Tracking](../../rules/gates.md#tracking), each with `--label <area>`), then the verdict. Never edit it: an edit retimes the merge. |
