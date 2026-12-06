@@ -5,7 +5,7 @@ description: Read before reviewing or merging any pull request, or orchestrating
 
 # Merging
 
-Canonical: Git Crafter `skills/merging/SKILL.md`, installed in
+Canonical: Bastion `skills/merging/SKILL.md`, installed in
 `~/.claude/skills/merging/`. It is the on-demand half of
 `rules/delegation.md`, whose authority and precedence it shares.
 

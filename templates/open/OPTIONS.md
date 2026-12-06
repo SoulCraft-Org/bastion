@@ -36,5 +36,5 @@ flowchart LR
 | Fact | Detail |
 |---|---|
 | Who needs it | Only a repo that publishes a built artifact |
-| Git Crafter | It ships none, so it has no such step |
+| Bastion | It ships none, so it has no such step |
 | Price | Free on public repos (GitHub Docs, read 2026-11-13) |

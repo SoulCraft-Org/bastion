@@ -10,4 +10,4 @@ pattern: (?:^|[;&|(\n]|\$\(|`|-c\s+['"])\s*(?:(?:sudo|nohup|nice|command|time|ti
 
 The `permissions.deny` rules in `tools/claude_deny.json` block `rm` by full path and inside `bash`, `sh` or `zsh -c` in every folder. This rule adds what they cannot write: a glob (`~/*`, `~/.*`) or flags after the path, and `find` with `-delete` or `-exec rm` from `~` or `/`, in sessions that load it. The hookify plugin loads `.claude/hookify.*.local.md` from the session's own working folder, so a project session blocks these forms only when that project's `.claude/` holds a copy of this file. Delete the one folder you mean, by its full path under `~`.
 
-Canonical: Git Crafter `.claude/hookify.block-rm-home.local.md`, installed in `~/.claude/` by `claude_os_sync.py apply user-claude`. `tools/hookify_check.py --self-test` checks its examples.
+Canonical: Bastion `.claude/hookify.block-rm-home.local.md`, installed in `~/.claude/` by `claude_os_sync.py apply user-claude`. `tools/hookify_check.py --self-test` checks its examples.

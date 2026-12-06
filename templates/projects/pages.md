@@ -11,5 +11,5 @@ Each tab and feature of a Project has a Quality, Speed and Consumption page and 
 | Tracking | [`triage`](../../pages/maps/triage.json) | A bug or quick fix, from intake to its linked pull request |
 | Context, Library and artifacts | [`document`](../../pages/maps/document.json) | A doc, from write to read |
 | Network secrets | [`secure`](../../pages/maps/secure.json) | Keys, scans and alerts |
-| Usage | `spend`, in [Compute Crafter](https://github.com/SoulCraft-Org/compute-crafter/blob/main/maps/spend.json) | Free allowances first, use read the same day |
+| Usage | `spend`, in [Pylon](https://github.com/SoulCraft-Org/pylon/blob/main/maps/spend.json) | Free allowances first, use read the same day |
 | Memory, Plugins, Allow cards, Projects list, the rest | Claudius only | No GitHub side |

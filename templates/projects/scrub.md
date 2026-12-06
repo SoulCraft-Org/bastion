@@ -14,7 +14,7 @@ flowchart LR
   T -->|exit 1| F
 ```
 
-| Scan | Command, from a Git Crafter checkout | Finds |
+| Scan | Command, from a Bastion checkout | Finds |
 |---|---|---|
 | Generic | `python3 -I tools/public_scan.py generic <export> [allow.txt]` | An email other than `noreply` or an example address, a `/Users/<name>` path other than a placeholder, a key-shaped string |
 | Terms | `python3 -I tools/public_scan.py terms <export> <terms-file>` | Each term in a private list you keep outside the repo, as whole words |

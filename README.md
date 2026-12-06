@@ -10,8 +10,8 @@
 
 | Part | Gives a repo |
 |---|---|
-| [Quality, Speed and Consumption page](https://soulcraft-org.github.io/git-crafter/quality/) | 13 tabs, each scored against an ideal from current, dated sources |
-| [Process page](https://soulcraft-org.github.io/git-crafter/) | Process maps: each step's tool, rule and metric |
+| [Quality, Speed and Consumption page](https://soulcraft-org.github.io/bastion/quality/) | 13 tabs, each scored against an ideal from current, dated sources |
+| [Process page](https://soulcraft-org.github.io/bastion/) | Process maps: each step's tool, rule and metric |
 | [CI standard](templates/ci/README.md) | One reusable workflow on GitHub's standard hosted runners |
 | [Rules](rules/) and [guards](tools/) | What Claude sessions may do, and the `permissions.deny` list and hookify rules that block one-way doors |
 
@@ -25,7 +25,7 @@
 | 3 | Settings, Pages: source "GitHub Actions". Push: pages at `https://<owner>.github.io/<repo>/` and `.../quality/` |
 
 ```bash
-GC=../git-crafter  # clone
+GC=../bastion  # clone
 mkdir -p quality/process .github/workflows
 cp -n $GC/templates/quality/config.json quality/config.json
 cp -n $GC/templates/process/config.json quality/process/config.json
