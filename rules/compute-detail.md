@@ -35,6 +35,7 @@ a file these paths match.
 | It runs on GitHub's pool, or on a free self-hosted `pool` label with an exception ([POOL](../templates/ci/POOL.md)). `ubuntu-slim` takes short jobs, since Linux 1-core bills at a third of 2-core. `ubuntu-latest` takes standard ones | [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
 | Hard stop: the budget `ci.budget` names. No pool runs without one | `account.json` |
 | Overflow and failover: `ci-overflow.yml` accepts a lane label or comma-separated failover list, plus optional `pool` (`vars.CI_FREE_POOL`), failing over automatically at stops under `$0` caps | Bastion `templates/ci/FAILOVER.md` |
+| Merge pace: a queue costing under half the included Actions money left (a goal) merges at once. Otherwise merges a day stay under money left ÷ days to reset ÷ cost per merge, measured as #736 says | The owner, 2026-12-06 |
 | Paid security features stay off unless `ci.paid_features` lists one; the free secret scan and Dependabot stay on | `account.json` |
 
 | Runner labels | Rule |
