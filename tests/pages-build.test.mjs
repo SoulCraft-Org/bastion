@@ -142,7 +142,10 @@ test("the Process starter's README names every library map, marks the ones the c
 });
 
 test("the CI templates pin the engine at one full SHA with one release tag comment", () => {
-  const pins = ["ci.yml", "pages.yml"].flatMap((f) => [...readFileSync(join(ROOT, "templates/ci", f), "utf8").matchAll(/SoulCraft-Org\/git-crafter\/\S+@(\S+ # \S+)/g)].map((m) => m[1]));
+  const texts = ["ci.yml", "pages.yml"].map((f) => readFileSync(join(ROOT, "templates/ci", f), "utf8"));
+  // A reusable workflow's uses: path does not follow the git-crafter to bastion rename (#734).
+  for (const t of texts) assert.doesNotMatch(t, /SoulCraft-Org\/git-crafter\//);
+  const pins = texts.flatMap((t) => [...t.matchAll(/SoulCraft-Org\/bastion\/\S+@(\S+ # \S+)/g)].map((m) => m[1]));
   assert.ok(pins.length >= 2, "ci.yml and pages.yml pin the engine and overflow workflows");
   assert.equal(new Set(pins).size, 1, `one pin: ${pins.join(", ")}`);
   assert.match(pins[0], /^[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
