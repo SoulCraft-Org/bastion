@@ -20,7 +20,7 @@ concurrency:
 jobs:
   runner:
     if: vars.CI_OVERFLOW_RUNNER != '' || (vars.CI_FREE_POOL != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
-    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-overflow.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    uses: SoulCraft-Org/bastion/.github/workflows/ci-overflow.yml@feedd40e028a73d4eca485d455bdd20b8fa21a5a # v7.2.0
     permissions:
       actions: read
     with:
@@ -29,7 +29,7 @@ jobs:
   ci:
     needs: runner
     if: ${{ !cancelled() }}
-    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    uses: SoulCraft-Org/bastion/.github/workflows/ci-standard.yml@feedd40e028a73d4eca485d455bdd20b8fa21a5a # v7.2.0
     with:
       runner: ${{ needs.runner.outputs.label }}
       paths: |
