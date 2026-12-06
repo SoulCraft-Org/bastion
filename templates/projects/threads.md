@@ -32,7 +32,7 @@ A thread keeps its context small by sending wide reads and reviews to a subagent
 
 ## Limits and cost
 
-Projects need a Pro, Max or Ultra plan, not Team or Enterprise. The thread limit, the cache, models, pull request watching, usage limits and each spend guard are kept in one place: Compute Crafter's [Claude Code Projects spend guards](https://github.com/SoulCraft-Org/compute-crafter/blob/main/docs/claude-code-projects-spend.md). Read the figures there, not a copy here.
+Projects need a Pro, Max or Ultra plan, not Team or Enterprise. The thread limit, the cache, models, pull request watching, usage limits and each spend guard are kept in one place: Pylon's [Claude Code Projects spend guards](https://github.com/SoulCraft-Org/pylon/blob/main/docs/claude-code-projects-spend.md). Read the figures there, not a copy here.
 
 ## Limits seen in a setup run
 

@@ -58,4 +58,4 @@ flowchart LR
 | An id on the repo's Quality page | read from its own run |
 | On a tab the repo drops | drop that step too |
 
-Git Crafter's `maps.json` is an instance.
+Bastion's `maps.json` is an instance.

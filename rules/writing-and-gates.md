@@ -1,6 +1,6 @@
 # Writing and gates
 
-Git Crafter `rules/writing-and-gates.md`.
+Bastion `rules/writing-and-gates.md`.
 
 | Scope | Rule |
 |---|---|

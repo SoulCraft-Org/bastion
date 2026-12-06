@@ -17,7 +17,7 @@ flowchart LR
 |---|---|---|
 | `CONTRIBUTING.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `SECURITY.md`, `SUPPORT.md` | the repo root | the [placeholders](#placeholders) |
 | `LICENSE` | the repo root | your license, year and holder |
-| Git Crafter's [`CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md) | the repo root | the project name |
+| Bastion's [`CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md) | the repo root | the project name |
 | [`templates/agents/`](../agents/) | the repo root | as that folder says |
 | `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`, `.github/DISCUSSION_TEMPLATE/`, `.github/CODEOWNERS`, `.github/dco.yml`, `.github/release.yml`, `.github/FUNDING.yml` | the same paths | your `FUNDING.yml` destinations |
 | `labels.json` | anywhere. The Labels row below reads it | nothing |
@@ -43,7 +43,7 @@ flowchart LR
 
 | Row | Do |
 |---|---|
-| From a Git Crafter checkout, `node tools/apply_setup.mjs --repo <owner>/<repo>` | A dry run. `--apply` sets each row it would change, then reads it back. `--check` exits 1 on drift |
+| From a Bastion checkout, `node tools/apply_setup.mjs --repo <owner>/<repo>` | A dry run. `--apply` sets each row it would change, then reads it back. `--check` exits 1 on drift |
 | `method`, `path`, `body` | `gh api -X <method> <path> --input body.json`, the row's `body` in `body.json`. No `body`, no `--input` |
 | `{owner}`, `{repo}`, `{topics}`, `{homepage}`, `{description}` | Your values. `{node_id}` is `gh api repos/<owner>/<repo> -q .node_id` |
 | `api: false`, `when: no_org_ruleset` | Its `reason` names the web UI step. Skip a `no_org_ruleset` row if your org sets that ruleset |

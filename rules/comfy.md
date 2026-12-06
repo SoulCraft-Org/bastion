@@ -6,7 +6,7 @@ paths:
 
 # Comfy
 
-Canonical: Git Crafter `rules/comfy.md`, the Comfy half of
+Canonical: Bastion `rules/comfy.md`, the Comfy half of
 [`rules/compute-detail.md`](compute-detail.md), whose precedence it shares.
 The account's facts are `compute.comfy` and `machine.admin` in
 `~/.claude/code-os/account.json`.

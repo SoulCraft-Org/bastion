@@ -9,7 +9,7 @@ paths:
 
 # Key detail
 
-Canonical: Git Crafter `rules/keys-detail.md`, the on-demand half of `rules/keys.md`, whose precedence it shares.
+Canonical: Bastion `rules/keys-detail.md`, the on-demand half of `rules/keys.md`, whose precedence it shares.
 
 | Source | Rule |
 |---|---|
